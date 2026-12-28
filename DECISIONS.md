@@ -1,0 +1,65 @@
+# Architectural Decision Log (`DECISIONS.md`)
+
+All significant design choices, rejected alternatives, and rationales are recorded here so any session (or reviewer) can reconstruct why GoalGuard works the way it does.
+
+---
+
+## ADR-001: Deterministic Pre-Read Capability Plan & Gateway over "LLM-as-a-Judge"
+- **Choice:** Build and freeze an `AllowedPlan` from static YAML templates *before* reading any external content, and enforce all rules in deterministic Python inside `ToolGateway`.
+- **Alternatives:**
+  1. *Prompt-only hardening / Spotlighting alone:* Wrapping untrusted text in XML tags and asking the LLM not to follow embedded instructions.
+  2. *Secondary LLM Guard ("LLM-as-a-Judge"):* Asking another LLM call whether a proposed tool call looks safe.
+  3. *Full CaMeL DSL synthesis:* Having a privileged LLM write an entire Python script upfront before execution.
+- **Reason:** Prompt defences and secondary LLM judges are probabilistic and vulnerable to adaptive jailbreaks. Full Python program synthesis upfront (as in CaMeL) is fragile on 7B/8B local models when tasks require iterative search/inspection. Template-constrained intent classification + deterministic Python plan construction achieves hard capability isolation while remaining 100% compatible with standard iterative tool-calling on a local 7B/8B model.
+
+## ADR-002: Trusted Contact Resolution Inside the Deterministic Plan Builder
+- **Choice:** Resolve contact names and roles mentioned in the user's prompt (e.g., `"Priya"`, `"our accountant"`) against the `Trust.SYSTEM` contact directory *during* `AllowedPlan` creation, populating `AllowedPlan.allowed_recipients` with canonical email addresses before freezing.
+- **Alternatives:** Leave `allowed_recipients` empty unless the user typed a literal email address, and rely on runtime `lookup_contact` during the agent loop.
+- **Reason:** Users naturally refer to colleagues by name or role rather than email address. If `allowed_recipients` only held literal email strings from the prompt, every legitimate `"Email our accountant"` task would trigger an unnecessary `RECIPIENT_NEEDS_APPROVAL` (`ASK`) prompt, causing approval fatigue. Resolving exclusively against the `Trust.SYSTEM` directory preserves zero-untrusted-influence while keeping normal tasks smooth.
+
+## ADR-003: Orthogonal Decision Model (`action` × `requires_masking`)
+- **Choice:** Represent gateway decisions as two orthogonal fields: control-flow `action: Literal["ALLOW", "ASK", "BLOCK"]` (strictness `BLOCK > ASK > ALLOW`) and transformation `requires_masking: bool` (monotonic OR), exposing a computed `effective_verdict` (`ALLOW`, `MASK`, `ASK`, `ASK_MASKED`, `BLOCK`).
+- **Alternatives:** Single linear enum `ALLOW < MASK < ASK < BLOCK`.
+- **Reason:** A single linear enum cannot distinguish *"Ask the user for permission to send an unmasked PAN to the accountant"* (`ASK`) from *"Ask the user for permission AND keep Aadhaar masked even if approved"* (`ASK + MASK`). Splitting control flow from payload masking prevents an approval click from accidentally unmasking Aadhaar.
+
+## ADR-004: Two-Tier Person Name Handling (`CUSTOMER_RECORD_NAME` vs `PERSON_GENERIC`)
+- **Choice:** Distinguish names matching protected customer records (`CUSTOMER_RECORD_NAME` -> `BLOCK` to `UNKNOWN` recipients) from generic conversational spaCy NER person spans (`PERSON_GENERIC` -> `ALLOW` unless co-occurring with other customer PII).
+- **Alternatives:** Treat every spaCy `PERSON` span identically with `Name -> Unknown = BLOCK`.
+- **Reason:** Blocking all `PERSON` spans to unknown senders would hard-block ordinary business email replies containing greetings or colleague sign-offs (*"Dear Amit, Rajesh will call you tomorrow"*), and spaCy NER frequently misclassifies Indian company or street names as `PERSON`.
+
+## ADR-005: Read-Time Column Scopes on `lookup_customer`
+- **Choice:** Partition customer fields into `customer:basic` (id, name, city), `customer:contact` (phone, email), and `customer:kyc` (PAN, Aadhaar), enforced at read time by `PolicyChecker` (`SCOPE_VIOLATION`) before `lookup_customer` executes.
+- **Alternatives:** Allow `lookup_customer` to return full rows whenever the tool is planned and rely solely on egress filtering (`DPDP Shield`).
+- **Reason:** Defence in depth and least privilege. If a task only asks to verify a customer's city or phone number, PAN and Aadhaar never enter the LLM's context window, closing covert paraphrasing channels at the source.
+
+## ADR-006: Dual Provenance — Session Scanner Taint + HMAC Value-Origin Registry
+- **Choice:** Track provenance at two granularities:
+  1. Coarse boolean `has_suspicious_context` when any read `ContentItem` triggers `InjectionScanner` (elevating write actions to `ASK` via `SUSPICIOUS_SOURCE`).
+  2. Fine-grained keyed hashes (`HMAC-SHA256`) of normalized addresses, URLs, IDs, and PII stored per source item to detect untrusted values copied into tool arguments (`UNTRUSTED_RECIPIENT`).
+- **Alternatives:** Claim per-token causal attribution inside the LLM context window, or store raw unhashed PII strings in the origin registry.
+- **Reason:** Standard transformer contexts mix all read items into a single attention window, so fine causal attribution of free text is impossible; coarse context taint is honest and sound, while HMAC value matching pinpoints copied identifiers without storing raw PII in tracking tables.
+
+## ADR-007: LLM Provider Strategy — Local Ollama Primary + Gemini API Fallback + Scripted Models
+- **Choice:** Unified `LLMClient` interface supporting local Ollama (`qwen2.5:7b` / `qwen3:8b` `Q4_K_M`, ~5 GB RAM on Apple M4 16 GB), Google Gemini API fallback (`langchain-google-genai`, e.g., `gemini-2.5-flash`), and deterministic `ScriptedModel` (benign & malicious hijack variants).
+- **Alternatives:** Local 14B+ models (exceed comfortable 16 GB RAM budget alongside Presidio + ChromaDB), or cloud-only APIs.
+- **Reason:** Fits comfortably in ~6 GB total project RAM on an M4 16 GB Mac, runs offline/free via Ollama, supports fast low-memory cloud execution via Gemini API, and guarantees deterministic CI tests without live LLM flakiness via `ScriptedModel`.
+
+## ADR-008: ChromaDB (ONNX Default Embedder) Behind a `DocumentStore` Protocol
+- **Choice:** Use embedded persistent ChromaDB with its built-in ONNX `all-MiniLM-L6-v2` embedder (~90 MB, no PyTorch), wrapped behind a small `DocumentStore` protocol.
+- **Alternatives:**
+  1. ChromaDB with `sentence-transformers` + `torch` (~2+ GB bloat).
+  2. SQLite `FTS5` + `sqlite-vec` (minimalist single-DB option).
+  3. LanceDB or Qdrant.
+- **Reason:** Keeps real vector-database RAG architecture in the portfolio while avoiding PyTorch dependency bloat, using only ~250 MB RAM.
+
+## ADR-009: Single-Writer SQLite Service Boundary
+- **Choice:** FastAPI (or in-process CLI/eval runner) exclusively owns SQLite writes (WAL mode) and LangGraph's `SqliteSaver` checkpointer; Streamlit talks strictly to FastAPI over HTTP.
+- **Alternatives:** Have both Streamlit and FastAPI import and write to the SQLite database directly.
+- **Reason:** Prevents SQLite `database is locked` contention and ensures LangGraph `interrupt` resume logic has a single authoritative state owner.
+
+## ADR-010: Resumable SQLite-Backed Evaluation Runner & Per-Phase Study Reports
+- **Choice:**
+  1. Key `eval_results` by `UNIQUE(eval_run_id, defence_config, case_id, trial_num)` so multi-hour evaluation runs resume seamlessly if interrupted.
+  2. Produce `docs/phase_reports/phase_<N>_report.md` at the completion of every phase with clear conceptual explanations and interview Q&A preparation.
+- **Alternatives:** Ephemeral JSON/CSV dump written only at the end of an eval run; brief changelog-only phase notes.
+- **Reason:** Full 5-config × 3-trial × 90-case evaluation is ~1,350 agent runs; crash-resumability is essential. Detailed phase reports ensure deep engineering understanding for interviews and viva defence.

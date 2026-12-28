@@ -1,0 +1,27 @@
+# Python / uv
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime databases & generated artifacts (tracked generators live in data/)
+*.db
+*.db-shm
+*.db-wal
+chroma_db/
+.chroma/
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
