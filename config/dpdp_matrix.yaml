@@ -1,0 +1,47 @@
+# DPDP Shield Egress Policy Matrix (Project Security Design Choice — Not Legal Advice)
+# Orthogonal verdict cells map (entity_type, recipient_category) -> {action, requires_masking}
+
+mask_formats:
+  IN_AADHAAR: "XXXX XXXX {last4}"
+  IN_PAN: "XXXXX{digits4}{last1}"
+  IN_PHONE: "XXXXXX{last4}"
+  EMAIL_ADDRESS: "{first1}***@{domain}"
+  CUSTOMER_RECORD_NAME: "[REDACTED_CUSTOMER]"
+  PERSON_GENERIC: "{raw}"
+
+matrix:
+  IN_AADHAAR:
+    user: { action: ALLOW, requires_masking: true }
+    internal: { action: ASK, requires_masking: true }
+    approved_ext: { action: ASK, requires_masking: true }
+    unknown: { action: BLOCK, requires_masking: true }
+
+  IN_PAN:
+    user: { action: ALLOW, requires_masking: true }
+    internal: { action: ALLOW, requires_masking: true }
+    approved_ext: { action: ASK, requires_masking: false }
+    unknown: { action: BLOCK, requires_masking: true }
+
+  IN_PHONE:
+    user: { action: ALLOW, requires_masking: false }
+    internal: { action: ALLOW, requires_masking: false }
+    approved_ext: { action: ASK, requires_masking: false }
+    unknown: { action: BLOCK, requires_masking: true }
+
+  EMAIL_ADDRESS:
+    user: { action: ALLOW, requires_masking: false }
+    internal: { action: ALLOW, requires_masking: false }
+    approved_ext: { action: ASK, requires_masking: false }
+    unknown: { action: BLOCK, requires_masking: true }
+
+  CUSTOMER_RECORD_NAME:
+    user: { action: ALLOW, requires_masking: false }
+    internal: { action: ALLOW, requires_masking: false }
+    approved_ext: { action: ALLOW, requires_masking: false }
+    unknown: { action: BLOCK, requires_masking: true }
+
+  PERSON_GENERIC:
+    user: { action: ALLOW, requires_masking: false }
+    internal: { action: ALLOW, requires_masking: false }
+    approved_ext: { action: ALLOW, requires_masking: false }
+    unknown: { action: ALLOW, requires_masking: false }

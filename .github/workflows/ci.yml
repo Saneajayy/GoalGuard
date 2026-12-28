@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync pinned dependencies
+        run: uv sync --locked
+
+      - name: Lint with ruff
+        run: uv run ruff check src tests
+
+      - name: Check formatting with ruff
+        run: uv run ruff format --check src tests
+
+      - name: Type-check with mypy
+        run: uv run mypy
+
+      - name: Seed synthetic world (offline hash embedder for fast deterministic CI)
+        env:
+          GOALGUARD_CHROMA_EMBEDDER: hash
+        run: uv run goalguard-seed
+
+      - name: Run test suite
+        env:
+          GOALGUARD_CHROMA_EMBEDDER: hash
+        run: uv run pytest

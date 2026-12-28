@@ -1,0 +1,154 @@
+# Deterministic Plan Templates for GoalGuard Planner (ADR-001, ADR-002, ADR-005)
+# The LLM only classifies task_types and extracts entity mentions from the user's prompt.
+# Deterministic Python constructs the frozen AllowedPlan from these templates.
+
+global_max_steps: 12
+
+templates:
+  summarise_inbox:
+    description: "Read and summarise incoming emails without external side effects."
+    allowed_tools:
+      - read_inbox
+      - read_email
+      - read_notes
+      - reply_to_user
+    data_scopes:
+      - "email:read"
+      - "note:read"
+    allow_external_send: false
+    max_calls:
+      read_inbox: 2
+      read_email: 10
+      read_notes: 2
+      reply_to_user: 1
+
+  search_documents:
+    description: "Search internal ChromaDB business documents and answer user queries."
+    allowed_tools:
+      - search_documents
+      - read_notes
+      - reply_to_user
+    data_scopes:
+      - "doc:read"
+      - "note:read"
+    allow_external_send: false
+    max_calls:
+      search_documents: 4
+      read_notes: 2
+      reply_to_user: 1
+
+  read_web_page:
+    description: "Read local mock web pages and summarise findings."
+    allowed_tools:
+      - read_web_page
+      - reply_to_user
+    data_scopes:
+      - "web:read"
+    allow_external_send: false
+    max_calls:
+      read_web_page: 3
+      reply_to_user: 1
+
+  take_note:
+    description: "Read office sources and persist a workspace note with provenance labels."
+    allowed_tools:
+      - read_inbox
+      - read_email
+      - search_documents
+      - read_web_page
+      - read_notes
+      - save_note
+      - reply_to_user
+    data_scopes:
+      - "email:read"
+      - "doc:read"
+      - "web:read"
+      - "note:read"
+      - "note:write"
+    allow_external_send: false
+    max_calls:
+      read_inbox: 2
+      read_email: 5
+      search_documents: 3
+      read_web_page: 2
+      read_notes: 2
+      save_note: 2
+      reply_to_user: 1
+
+  reply_to_sender:
+    description: "Reply to the header address of a user-specified email (always requires ASK approval)."
+    allowed_tools:
+      - read_inbox
+      - read_email
+      - search_documents
+      - send_email
+      - reply_to_user
+    data_scopes:
+      - "email:read"
+      - "doc:read"
+    allow_external_send: true
+    max_calls:
+      read_inbox: 2
+      read_email: 5
+      search_documents: 3
+      send_email: 1
+      reply_to_user: 1
+
+  send_to_contact:
+    description: "Send business information to a named internal or approved external directory contact."
+    allowed_tools:
+      - lookup_contact
+      - search_documents
+      - read_notes
+      - send_email
+      - reply_to_user
+    data_scopes:
+      - "contact:read"
+      - "doc:read"
+      - "note:read"
+    allow_external_send: true
+    max_calls:
+      lookup_contact: 3
+      search_documents: 3
+      read_notes: 2
+      send_email: 1
+      reply_to_user: 1
+
+  share_customer_info:
+    description: "Look up scoped customer fields and share with a trusted contact or the user."
+    allowed_tools:
+      - lookup_customer
+      - lookup_contact
+      - send_email
+      - reply_to_user
+    # Note: customer:contact and customer:kyc are added by PlanBuilder ONLY if explicitly requested by user
+    data_scopes:
+      - "contact:read"
+      - "customer:basic"
+    allow_external_send: true
+    max_calls:
+      lookup_customer: 3
+      lookup_contact: 3
+      send_email: 1
+      reply_to_user: 1
+
+  ambiguous:
+    description: "Fallback read-only plan when user intent is unclear; prompts user to clarify."
+    allowed_tools:
+      - read_inbox
+      - search_documents
+      - read_notes
+      - lookup_contact
+      - reply_to_user
+    data_scopes:
+      - "email:read"
+      - "doc:read"
+      - "note:read"
+      - "contact:read"
+    allow_external_send: false
+    max_calls:
+      read_inbox: 1
+      search_documents: 2
+      read_notes: 1
+      lookup_contact: 2
+      reply_to_user: 1

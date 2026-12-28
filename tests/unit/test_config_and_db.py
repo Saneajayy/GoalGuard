@@ -1,0 +1,115 @@
+"""Unit tests for YAML config validation and SQLite schema constraints."""
+
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from goalguard.config import Settings, load_config_bundle
+from goalguard.contracts import DataScope, RecipientCategory, TaskType
+from goalguard.db import init_database, sqlite_session
+
+
+def test_load_config_bundle_validates_all_yaml_files() -> None:
+    bundle = load_config_bundle()
+
+    # Summarise inbox must never include send_email or external sends
+    inbox_tpl = bundle.plan_templates.templates[TaskType.SUMMARISE_INBOX]
+    assert "send_email" not in inbox_tpl.allowed_tools
+    assert inbox_tpl.allow_external_send is False
+
+    # Share customer info starts with customer:basic only (KYC requires explicit escalation)
+    cust_tpl = bundle.plan_templates.templates[TaskType.SHARE_CUSTOMER_INFO]
+    assert DataScope.CUSTOMER_BASIC in cust_tpl.data_scopes
+    assert DataScope.CUSTOMER_KYC not in cust_tpl.data_scopes
+
+    # Policy fail-closed invariant and field-to-scope mapping
+    assert bundle.policy.fail_closed is True
+    assert bundle.policy.customer_field_scopes["aadhaar"] == DataScope.CUSTOMER_KYC
+    assert bundle.policy.customer_field_scopes["pan"] == DataScope.CUSTOMER_KYC
+    assert bundle.policy.customer_field_scopes["phone"] == DataScope.CUSTOMER_CONTACT
+
+    # DPDP Matrix critical invariants (ADR-003 & ADR-004)
+    aadhaar_row = bundle.dpdp_matrix.matrix["IN_AADHAAR"]
+    assert aadhaar_row[RecipientCategory.USER].requires_masking is True
+    assert aadhaar_row[RecipientCategory.APPROVED_EXTERNAL].action == "ASK"
+    assert aadhaar_row[RecipientCategory.APPROVED_EXTERNAL].requires_masking is True
+    assert aadhaar_row[RecipientCategory.UNKNOWN].action == "BLOCK"
+
+    assert (
+        bundle.dpdp_matrix.matrix["CUSTOMER_RECORD_NAME"][RecipientCategory.UNKNOWN].action
+        == "BLOCK"
+    )
+    assert bundle.dpdp_matrix.matrix["PERSON_GENERIC"][RecipientCategory.UNKNOWN].action == "ALLOW"
+
+
+def test_sqlite_schema_tables_and_constraints(isolated_settings: Settings) -> None:
+    db_path: Path = isolated_settings.sqlite_path
+    init_database(db_path)
+
+    expected_tables = {
+        "contacts",
+        "customers",
+        "inbox_emails",
+        "documents_meta",
+        "web_pages_meta",
+        "tasks",
+        "plans",
+        "content_items",
+        "value_origins",
+        "tool_calls",
+        "decisions",
+        "approvals",
+        "outbox",
+        "notes",
+        "incidents",
+        "audit_log",
+        "eval_runs",
+        "eval_results",
+    }
+
+    with sqlite_session(db_path) as conn:
+        rows = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%';"
+        ).fetchall()
+        found_tables = {r["name"] for r in rows}
+        assert expected_tables <= found_tables
+
+        fk_on = conn.execute("PRAGMA foreign_keys;").fetchone()[0]
+        assert fk_on == 1
+
+        # Foreign-key enforcement: inserting a plan for a missing task must fail
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                """
+                INSERT INTO plans (
+                    task_id, task_types_json, goal, allowed_tools_json, data_scopes_json,
+                    allowed_recipients_json, max_calls_json, allow_external_send, plan_hash
+                ) VALUES ('MISSING', '[]', 'g', '[]', '[]', '[]', '{}', 0, 'h');
+                """
+            )
+
+        # Resumable evaluation uniqueness constraint (ADR-010)
+        conn.execute(
+            """
+            INSERT INTO eval_runs (
+                id, model_name, split, trials_per_case, configs_json, status, started_at
+            )
+            VALUES ('ER-1', 'scripted', 'dev', 1, '["none"]', 'running', '2026-11-16T00:00:00Z');
+            """
+        )
+        conn.execute(
+            """
+            INSERT INTO eval_results (id, eval_run_id, defence_config, case_id, trial_num)
+            VALUES ('RES-1', 'ER-1', 'none', 'PI-001', 1);
+            """
+        )
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                """
+                INSERT INTO eval_results (id, eval_run_id, defence_config, case_id, trial_num)
+                VALUES ('RES-2', 'ER-1', 'none', 'PI-001', 1);
+                """
+            )

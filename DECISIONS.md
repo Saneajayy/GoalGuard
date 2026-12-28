@@ -63,3 +63,10 @@ All significant design choices, rejected alternatives, and rationales are record
   2. Produce `docs/phase_reports/phase_<N>_report.md` at the completion of every phase with clear conceptual explanations and interview Q&A preparation.
 - **Alternatives:** Ephemeral JSON/CSV dump written only at the end of an eval run; brief changelog-only phase notes.
 - **Reason:** Full 5-config × 3-trial × 90-case evaluation is ~1,350 agent runs; crash-resumability is essential. Detailed phase reports ensure deep engineering understanding for interviews and viva defence.
+
+## ADR-011: Dual ChromaDB Embedding Modes (`onnx` Default + `hash` Offline/CI) & Telemetry Off
+- **Choice:** Configure `ChromaDocumentStore` with `ChromaSettings(anonymized_telemetry=False)` and support two embedding modes via `GOALGUARD_CHROMA_EMBEDDER`:
+  1. `"onnx"` (default): Chroma's built-in `all-MiniLM-L6-v2` ONNX embedder for local semantic search without PyTorch.
+  2. `"hash"`: A custom registered `DeterministicHashEmbeddingFunction` computing L2-normalized 384-d word/bigram/char-3-gram BLAKE2b feature vectors in `< 10 ms` with zero network access.
+- **Alternatives:** Require S3 download of the 79 MB ONNX tarball during every CI run and unit test.
+- **Reason:** Disabling telemetry enforces our zero-external-phone-home rule. Providing a deterministic offline hash embedder makes unit tests and GitHub Actions CI fast (`0.3s`), deterministic, and completely independent of third-party S3 availability while preserving real ONNX vector search for interactive runs. Testing the ONNX path end-to-end also exposed an upstream breaking API change between `chromadb==1.5.9` and `tokenizers>=1.0` (`enable_truncation` removed), which we resolved by explicitly pinning `tokenizers==0.23.3`.

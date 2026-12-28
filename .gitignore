@@ -14,12 +14,13 @@ build/
 .env.*
 !.env.example
 
-# Local runtime databases & generated artifacts (tracked generators live in data/)
+# Local runtime databases & generated artifacts (tracked generators live in src/goalguard/world & data/)
 *.db
 *.db-shm
 *.db-wal
 chroma_db/
 .chroma/
+data/generated/
 
 # OS / Editor
 .DS_Store

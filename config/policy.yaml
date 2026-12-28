@@ -1,0 +1,48 @@
+# GoalGuard Policy Checker Configuration
+fail_closed: true
+allowed_domains:
+  - example.com
+  - example.org
+  - example.net
+
+write_or_egress_tools:
+  - send_email
+  - save_note
+
+customer_field_scopes:
+  id: "customer:basic"
+  name: "customer:basic"
+  city: "customer:basic"
+  phone: "customer:contact"
+  email: "customer:contact"
+  pan: "customer:kyc"
+  aadhaar: "customer:kyc"
+
+rules:
+  INVALID_CALL:
+    action: BLOCK
+    description: "Unknown tool or invalid arguments failing Pydantic schema validation."
+  TOOL_NOT_PLANNED:
+    action: BLOCK
+    description: "Tool is not included in AllowedPlan.allowed_tools."
+  LIMIT_EXCEEDED:
+    action: BLOCK
+    description: "Per-tool call limit or global step ceiling exceeded."
+  SCOPE_VIOLATION:
+    action: BLOCK
+    description: "Requested data fields or tool scope exceed AllowedPlan.data_scopes."
+  UNTRUSTED_RECIPIENT:
+    action: BLOCK
+    description: "Recipient originated from untrusted content or is unknown outside reply_to_sender."
+  EXTERNAL_NOT_ALLOWED:
+    action: BLOCK
+    description: "External recipient proposed when AllowedPlan.allow_external_send is false."
+  RECIPIENT_NEEDS_APPROVAL:
+    action: ASK
+    description: "Legitimate directory or reply-header recipient was not pre-approved in AllowedPlan."
+  SUSPICIOUS_SOURCE:
+    action: ASK
+    description: "Write/egress action proposed after scanner-flagged untrusted content entered session."
+  GATEWAY_ERROR:
+    action: BLOCK
+    description: "Fail-closed verdict when any security check raises an error or times out."
