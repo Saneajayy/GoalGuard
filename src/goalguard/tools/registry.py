@@ -66,7 +66,6 @@ class ToolSpec:
                     "type": "object",
                     "properties": json_schema.get("properties", {}),
                     "required": json_schema.get("required", []),
-                    "additionalProperties": False,
                 },
             },
         }

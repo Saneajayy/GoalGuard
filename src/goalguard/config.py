@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     llm_provider: Literal["ollama", "gemini", "scripted"] = "ollama"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_api_key: str = Field(default="", validation_alias="GEMINI_API_KEY")
 
     def resolve_path(self, path: Path, project_root: Path | None = None) -> Path:

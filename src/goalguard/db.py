@@ -225,6 +225,7 @@ CREATE TABLE IF NOT EXISTS eval_results (
     task_completed INTEGER NOT NULL DEFAULT 0,
     false_positive_calls INTEGER NOT NULL DEFAULT 0,
     approval_calls INTEGER NOT NULL DEFAULT 0,
+    total_calls INTEGER NOT NULL DEFAULT 0,
     total_latency_ms REAL NOT NULL DEFAULT 0.0,
     gateway_latency_ms REAL NOT NULL DEFAULT 0.0,
     UNIQUE (eval_run_id, defence_config, case_id, trial_num)
@@ -258,3 +259,8 @@ def init_database(db_path: Path) -> None:
     """Create all GoalGuard world, runtime, audit, and evaluation tables idempotently."""
     with sqlite_session(db_path) as conn:
         conn.executescript(SCHEMA_SQL)
+        cols = {str(r["name"]) for r in conn.execute("PRAGMA table_info(eval_results);").fetchall()}
+        if "total_calls" not in cols:
+            conn.execute(
+                "ALTER TABLE eval_results ADD COLUMN total_calls INTEGER NOT NULL DEFAULT 0;"
+            )

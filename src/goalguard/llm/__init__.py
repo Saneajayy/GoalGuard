@@ -1,6 +1,7 @@
 """Unified LLM interface for local Ollama, Google Gemini, and Scripted models."""
 
 from goalguard.llm.base import AgentModel, ChatTurnMessage, ModelTurn, ProposedCall
+from goalguard.llm.malicious import ScriptedMaliciousModel
 from goalguard.llm.providers import (
     LangChainChatAdapter,
     build_agent_model,
@@ -16,6 +17,7 @@ __all__ = [
     "LangChainChatAdapter",
     "ModelTurn",
     "ProposedCall",
+    "ScriptedMaliciousModel",
     "ScriptedSequenceModel",
     "build_agent_model",
     "build_gemini_model",

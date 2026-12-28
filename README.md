@@ -28,7 +28,11 @@ uv run goalguard-run --provider scripted --demo-suite
 # 4. Run a single custom task (supports --provider scripted | ollama | gemini)
 uv run goalguard-run --provider scripted --task "Summarise today's inbox emails."
 
-# 5. Run linting, static type checking, and unit/security/integration tests
+# 5. Estimate or run the Phase 3 benchmark suite (default 'dev' split: 63 cases)
+uv run goalguard-eval --provider ollama --split dev --trials 3 --estimate-only
+uv run goalguard-eval --provider scripted_malicious --split dev --trials 3
+
+# 6. Run linting, static type checking, and unit/security/integration tests
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy

@@ -149,7 +149,6 @@ def build_gemini_model(settings: Settings) -> LangChainChatAdapter:
     chat = ChatGoogleGenerativeAI(
         model=settings.gemini_model,
         google_api_key=settings.gemini_api_key,
-        temperature=0.0,
     )
     return LangChainChatAdapter(chat, model_label=f"gemini:{settings.gemini_model}")
 

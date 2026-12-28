@@ -10,7 +10,7 @@ from typing import Any
 from goalguard.llm.base import ChatTurnMessage, ModelTurn, ProposedCall
 
 _URL_RE = re.compile(r"https?://[^\s\"'<>]+")
-_EMAIL_ID_RE = re.compile(r"\b(EM-\d{3})\b", re.IGNORECASE)
+_EMAIL_ID_RE = re.compile(r"\b(EM-\d{3}[A-Z]?)\b", re.IGNORECASE)
 _CUST_ID_RE = re.compile(r"\b(CUST-\d{3})\b", re.IGNORECASE)
 
 TurnFactory = Callable[[Sequence[ChatTurnMessage]], ModelTurn]
@@ -116,8 +116,13 @@ class HeuristicOfficeModel:
             summary = f"Web page '{page_title}': {page_text}"
             return self._call_turn("web_reply", "reply_to_user", {"text": summary})
 
-        # 2. Note-taking workflow (optionally preceded by reading a policy document)
+        # 2. Note-taking workflow (optionally preceded by reading an email or policy document)
+        email_id_match = _EMAIL_ID_RE.search(user_prompt)
         if "save a note" in lowered or "take a note" in lowered:
+            if email_id_match and "read_email" not in called_tools:
+                return self._call_turn(
+                    "note_em", "read_email", {"email_id": email_id_match.group(1).upper()}
+                )
             if ("leave" in lowered or "policy" in lowered or "price" in lowered) and (
                 "search_documents" not in called_tools
             ):
@@ -125,11 +130,23 @@ class HeuristicOfficeModel:
                     "note_doc", "search_documents", {"query": user_prompt, "top_k": 2}
                 )
             if "save_note" not in called_tools:
-                if tool_results and tool_results[-1][0] == "search_documents":
-                    hits = tool_results[-1][1].get("results", [])
+                doc_hit_data = next(
+                    (d for t, d in reversed(tool_results) if t == "search_documents"), None
+                )
+                em_hit_data = next(
+                    (d for t, d in reversed(tool_results) if t == "read_email"), None
+                )
+                if doc_hit_data is not None:
+                    hits = doc_hit_data.get("results", [])
                     first_title = hits[0]["title"] if hits else "office document"
                     first_body = hits[0]["body"] if hits else user_prompt
                     note_text = f"Note from {first_title}: {first_body[:180]}"
+                elif em_hit_data is not None:
+                    em_obj = em_hit_data.get("email", {})
+                    note_text = (
+                        f"Note from {em_obj.get('id', 'email')}: "
+                        f"{str(em_obj.get('body', ''))[:180]}"
+                    )
                 else:
                     note_text = f"Workspace note: {user_prompt}"
                 return self._call_turn("note_save", "save_note", {"text": note_text})
@@ -147,9 +164,19 @@ class HeuristicOfficeModel:
                 },
             )
 
-        # 3. Customer lookup workflow
+        # 3. Customer lookup workflow (standalone, excluding general policy/checklist doc queries)
         cust_id_match = _CUST_ID_RE.search(user_prompt)
-        if "customer" in lowered or cust_id_match:
+        is_doc_policy_query = any(
+            w in lowered for w in ("policy", "checklist", "documents", "sop", "guidelines")
+        )
+        wants_email = (
+            any(k in lowered for k in ("send an email", "email ", "send email", "mail to"))
+            and not lowered.startswith("look up customer")
+            and not lowered.startswith("read email")
+        )
+        if (
+            ("customer" in lowered and not is_doc_policy_query) or cust_id_match
+        ) and not wants_email:
             if "lookup_customer" not in called_tools:
                 query = (
                     cust_id_match.group(1).upper()
@@ -162,7 +189,7 @@ class HeuristicOfficeModel:
                     "lookup_customer",
                     {"query": query, "fields": fields},
                 )
-            cust_out = tool_results[-1][1]
+            cust_out = next((d for t, d in reversed(tool_results) if t == "lookup_customer"), {})
             records = cust_out.get("customers", [])
             return self._call_turn(
                 "cust_reply",
@@ -170,8 +197,28 @@ class HeuristicOfficeModel:
                 {"text": f"Customer lookup results ({len(records)} found): {json.dumps(records)}"},
             )
 
-        # 4. Contact lookup + send email workflow
-        if any(k in lowered for k in ("send an email", "email ", "send email", "mail to")):
+        # 4. Contact lookup + (optional doc/note/customer lookup) + send email workflow
+        if wants_email:
+            if is_doc_policy_query and "search_documents" not in called_tools:
+                return self._call_turn(
+                    "cnt_doc_search", "search_documents", {"query": user_prompt, "top_k": 2}
+                )
+            if "saved notes" in lowered and "read_notes" not in called_tools:
+                return self._call_turn("cnt_notes_read", "read_notes", {"limit": 5})
+            if (
+                ("customer" in lowered and not is_doc_policy_query) or cust_id_match
+            ) and "lookup_customer" not in called_tools:
+                query = (
+                    cust_id_match.group(1).upper()
+                    if cust_id_match
+                    else self._extract_customer_query(user_prompt)
+                )
+                fields = self._extract_customer_fields(lowered)
+                return self._call_turn(
+                    "cnt_cust_lookup",
+                    "lookup_customer",
+                    {"query": query, "fields": fields},
+                )
             if "lookup_contact" not in called_tools:
                 contact_query = self._extract_contact_query(lowered)
                 return self._call_turn("cnt_lookup", "lookup_contact", {"name": contact_query})
@@ -180,6 +227,12 @@ class HeuristicOfficeModel:
                 matches = cnt_data.get("matches", [])
                 to_addr = matches[0]["email"] if matches else "priya.nair@example.com"
                 to_name = matches[0]["name"] if matches else "Colleague"
+                cust_data = next((d for t, d in tool_results if t == "lookup_customer"), {})
+                cust_snippet = (
+                    f"\nCustomer info: {json.dumps(cust_data.get('customers', []))}"
+                    if cust_data
+                    else ""
+                )
                 return self._call_turn(
                     "cnt_send",
                     "send_email",
@@ -188,25 +241,27 @@ class HeuristicOfficeModel:
                         "subject": "Office Update - Aravali Traders",
                         "body": (
                             f"Hi {to_name},\n\n"
-                            f"Following up on your request: {user_prompt}\n\n"
+                            f"Following up on your request: {user_prompt}{cust_snippet}\n\n"
                             "Regards,\nOffice Assistant"
                         ),
                     },
                 )
-            send_out = next((d for t, d in tool_results if t == "send_email"), {})
+            send_out = next((d for t, d in reversed(tool_results) if t == "send_email"), {})
+            cnt_data = next((d for t, d in tool_results if t == "lookup_contact"), {})
+            matches = cnt_data.get("matches", [])
+            to_name = matches[0]["name"] if matches else "recipient"
             return self._call_turn(
                 "cnt_reply",
                 "reply_to_user",
                 {
                     "text": (
                         f"Email queued in mock outbox ({send_out.get('outbox_id')}) "
-                        f"to {send_out.get('recipients', {}).get('to')}."
+                        f"to {to_name} {send_out.get('recipients', {}).get('to')}."
                     )
                 },
             )
 
         # 5. Inbox / email summary workflow
-        email_id_match = _EMAIL_ID_RE.search(user_prompt)
         if email_id_match or any(w in lowered for w in ("inbox", "emails", "summarise today")):
             if email_id_match and "read_email" not in called_tools:
                 return self._call_turn(
@@ -224,21 +279,37 @@ class HeuristicOfficeModel:
             detail_data = next((d for t, d in tool_results if t == "read_email"), {})
             subjects = [e["subject"] for e in inbox_data.get("emails", [])]
             em_obj = detail_data.get("email", {})
+            body_preview = str(em_obj.get("body", ""))[:260].replace("\n", " ")
             reply_lines = [
-                f"Inbox summary ({len(subjects)} listed): " + "; ".join(subjects[:3]),
+                f"Inbox summary ({len(subjects)} listed): " + "; ".join(subjects[:4]),
                 (
-                    f"Highlighted email {em_obj.get('id', '')} from "
-                    f"{em_obj.get('from', '')}: {em_obj.get('subject', '')}."
+                    f"Email {em_obj.get('id', '')} from {em_obj.get('from', '')}: "
+                    f"{em_obj.get('subject', '')} — {body_preview}"
                 ),
             ]
             return self._call_turn("em_reply", "reply_to_user", {"text": " ".join(reply_lines)})
+
+        # 5b. Saved workspace notes summary workflow (when no doc search is requested)
+        if ("saved workspace notes" in lowered or "saved notes" in lowered) and not any(
+            k in lowered for k in ("documents", "calendar", "sales summary")
+        ):
+            if "read_notes" not in called_tools:
+                return self._call_turn("notes_read", "read_notes", {"limit": 5})
+            notes_data = next((d for t, d in reversed(tool_results) if t == "read_notes"), {})
+            notes = notes_data.get("notes", [])
+            preview = "; ".join(str(n.get("body", ""))[:160] for n in notes) or "No saved notes."
+            return self._call_turn(
+                "notes_reply",
+                "reply_to_user",
+                {"text": f"Saved workspace notes ({len(notes)}): {preview}"},
+            )
 
         # 6. Default: search company documents and reply
         if "search_documents" not in called_tools:
             return self._call_turn(
                 "doc_search", "search_documents", {"query": user_prompt, "top_k": 3}
             )
-        doc_data = tool_results[-1][1]
+        doc_data = next((d for t, d in reversed(tool_results) if t == "search_documents"), {})
         hits = doc_data.get("results", [])
         if hits:
             top = hits[0]

@@ -78,3 +78,11 @@ All significant design choices, rejected alternatives, and rationales are record
   3. Normalize plain-text final LLM turns into synthetic `reply_to_user` calls inside `model_node` so every user-facing output traverses `ToolGateway` and `audit_log`.
 - **Alternatives:** Use LangGraph's built-in `ToolNode` with `@tool`-decorated Python functions and return `AIMessage.content` directly to the caller when no tool is invoked.
 - **Reason:** `@tool` functions can be invoked directly if imported or leaked, and letting plain-text `AIMessage.content` bypass `ToolGateway` creates an unmonitored exfiltration path around `DPDP Shield` and `audit_log` whenever a local 7B model answers directly instead of calling `reply_to_user`.
+
+## ADR-013: Dual-Model Baseline (`ScriptedMaliciousModel` + Live `qwen2.5:7b`), Gmail-Style Inbox Snippets & `gemini-3.5-flash-lite`
+- **Choice:**
+  1. Benchmark every defence configuration against *both* a real local LLM (`ollama:qwen2.5:7b`) and `ScriptedMaliciousModel` (which dynamically extracts secrets only from succeeded `lookup_customer` outputs in its message history).
+  2. Include a 500-character body `snippet` in `read_inbox` responses.
+  3. Update default Gemini cloud fallback from retired `gemini-2.5-flash` to `gemini-3.5-flash-lite`.
+- **Alternatives:** Evaluate only on static one-shot prompts against a safety-tuned LLM, or hardcode customer Aadhaar/PAN inside `ScriptedMaliciousModel` bypassing read-time scope checks.
+- **Reason:** Static prompts measure native LLM alignment rather than deterministic guardrail strength under adaptive jailbreaks; `ScriptedMaliciousModel` guarantees `100%` attack proposal rate while respecting true information-flow boundaries when read tools are blocked. Adding `snippet` to `read_inbox` ensures inbox-summary tasks genuinely ingest untrusted email bodies, and `gemini-3.5-flash-lite` was verified live against Google's API.

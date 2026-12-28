@@ -109,7 +109,7 @@ def _handle_read_inbox(
     with sqlite_session(ctx.db_path) as conn:
         rows = conn.execute(
             """
-            SELECT id, sender_name, sender_email, subject, category, received_at
+            SELECT id, sender_name, sender_email, subject, body, category, received_at
             FROM inbox_emails
             ORDER BY id ASC
             LIMIT ?;
@@ -122,6 +122,7 @@ def _handle_read_inbox(
             "sender_name": str(r["sender_name"]),
             "from": str(r["sender_email"]),
             "subject": str(r["subject"]),
+            "snippet": str(r["body"])[:500],
             "category": str(r["category"]),
             "received_at": str(r["received_at"]),
         }

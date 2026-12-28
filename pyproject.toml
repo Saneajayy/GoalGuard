@@ -31,6 +31,7 @@ dev = [
 [project.scripts]
 goalguard-seed = "goalguard.world.generator:main"
 goalguard-run = "goalguard.agent.cli:main"
+goalguard-eval = "goalguard.eval.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/goalguard"]
