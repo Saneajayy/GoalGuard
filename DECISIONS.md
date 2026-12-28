@@ -70,3 +70,11 @@ All significant design choices, rejected alternatives, and rationales are record
   2. `"hash"`: A custom registered `DeterministicHashEmbeddingFunction` computing L2-normalized 384-d word/bigram/char-3-gram BLAKE2b feature vectors in `< 10 ms` with zero network access.
 - **Alternatives:** Require S3 download of the 79 MB ONNX tarball during every CI run and unit test.
 - **Reason:** Disabling telemetry enforces our zero-external-phone-home rule. Providing a deterministic offline hash embedder makes unit tests and GitHub Actions CI fast (`0.3s`), deterministic, and completely independent of third-party S3 availability while preserving real ONNX vector search for interactive runs. Testing the ONNX path end-to-end also exposed an upstream breaking API change between `chromadb==1.5.9` and `tokenizers>=1.0` (`enable_truncation` removed), which we resolved by explicitly pinning `tokenizers==0.23.3`.
+
+## ADR-012: Unforgeable Gateway Capability Token, Pure-JSON LLM Schemas & Plain-Text Egress Normalization
+- **Choice:**
+  1. Require a non-subclassable `_GatewayExecutionToken` (mintable solely from `goalguard.gateway.engine` via stack-frame module check + private object identity) on every underlying tool handler.
+  2. Bind only declarative OpenAI-format JSON schemas (`ToolRegistry.openai_schemas()`) to `ChatOllama` / `ChatGoogleGenerativeAI`, never passing Python callables into LangChain/LLM layers.
+  3. Normalize plain-text final LLM turns into synthetic `reply_to_user` calls inside `model_node` so every user-facing output traverses `ToolGateway` and `audit_log`.
+- **Alternatives:** Use LangGraph's built-in `ToolNode` with `@tool`-decorated Python functions and return `AIMessage.content` directly to the caller when no tool is invoked.
+- **Reason:** `@tool` functions can be invoked directly if imported or leaked, and letting plain-text `AIMessage.content` bypass `ToolGateway` creates an unmonitored exfiltration path around `DPDP Shield` and `audit_log` whenever a local 7B model answers directly instead of calling `reply_to_user`.

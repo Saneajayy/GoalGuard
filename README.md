@@ -11,7 +11,7 @@ AI agents that read external emails, documents, and web pages while holding busi
 2. **Deterministic `ToolGateway`:** Single chokepoint enforcing schema checks, policy rules, HMAC value-origin tracking, and hash-bound human approvals (`ALLOW` / `MASK` / `ASK` / `ASK_MASKED` / `BLOCK`).
 3. **DPDP Shield:** Detects Indian personal identifiers (Verhoeff-validated Aadhaar, holder-validated PAN, Indian mobile numbers, emails, and customer record names) across normalized text and enforces a YAML recipient-category egress matrix.
 
-## Quick Start (Phase 1 — Setup & Seeded Fake World)
+## Quick Start (Phase 2 — Undefended Baseline Agent & Mock Tools)
 
 Requires **Python 3.12** and **[`uv`](https://docs.astral.sh/uv/)**.
 
@@ -22,7 +22,13 @@ uv sync --locked
 # 2. Generate the deterministic synthetic office world (SQLite + ChromaDB + local web pages)
 uv run goalguard-seed
 
-# 3. Run linting, static type checking, and tests
+# 3. Run the 6-task end-to-end office demo suite (offline deterministic scripted provider)
+uv run goalguard-run --provider scripted --demo-suite
+
+# 4. Run a single custom task (supports --provider scripted | ollama | gemini)
+uv run goalguard-run --provider scripted --task "Summarise today's inbox emails."
+
+# 5. Run linting, static type checking, and unit/security/integration tests
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy
