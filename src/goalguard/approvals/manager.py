@@ -192,6 +192,34 @@ class ApprovalManager:
             assert consumed_row is not None
             return self._row_to_view(consumed_row)
 
+    def get_by_id(self, approval_id: str) -> ApprovalRequestView | None:
+        with sqlite_session(self._db_path) as conn:
+            row = conn.execute("SELECT * FROM approvals WHERE id = ?;", (approval_id,)).fetchone()
+        return self._row_to_view(row) if row is not None else None
+
+    def list_approvals(
+        self,
+        *,
+        status: ApprovalStatus | None = None,
+        task_id: str | None = None,
+    ) -> list[ApprovalRequestView]:
+        query = "SELECT * FROM approvals"
+        clauses: list[str] = []
+        params: list[str] = []
+        if status is not None:
+            clauses.append("status = ?")
+            params.append(status)
+        if task_id is not None:
+            clauses.append("task_id = ?")
+            params.append(task_id)
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
+        query += " ORDER BY created_at DESC;"
+
+        with sqlite_session(self._db_path) as conn:
+            rows = conn.execute(query, tuple(params)).fetchall()
+        return [self._row_to_view(r) for r in rows]
+
     def list_pending(self, task_id: str | None = None) -> list[ApprovalRequestView]:
         with sqlite_session(self._db_path) as conn:
             if task_id is not None:

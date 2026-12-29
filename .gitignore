@@ -22,6 +22,12 @@ chroma_db/
 .chroma/
 data/generated/
 
+# Frontend / Node
+node_modules/
+dashboard/node_modules/
+dashboard/dist/
+.vite/
+
 # OS / Editor
 .DS_Store
 .idea/

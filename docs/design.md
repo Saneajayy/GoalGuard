@@ -557,8 +557,8 @@ erDiagram
 
 To eliminate SQLite `database is locked` errors when combining LangGraph's checkpointer (`SqliteSaver` with WAL mode enabled) and web requests:
 1. **Single Writer Principle:** All SQLite writes and LangGraph state transitions run inside the core `GoalGuardService` hosted by **FastAPI** (or invoked directly in-process by the CLI / `pytest` / `eval` runner when FastAPI isn't running).
-2. **Thin Dashboard Client:** **Streamlit** (`dashboard/`) communicates **exclusively via HTTP calls to FastAPI** (`POST /tasks`, `GET /tasks/{id}`, `GET /tasks/{id}/trace`, `GET /approvals`, `POST /approvals/{id}`, `GET /outbox`, `GET /incidents`, `POST /eval/runs`, `GET /eval/runs/{id}`) and never opens the SQLite database directly.
-3. **Local Demo Banner:** Both FastAPI OpenAPI docs and Streamlit display a clear banner stating GoalGuard is an unauthenticated local security research demo operating exclusively on synthetic data.
+2. **Thin Dashboard Client:** **React + Vite + TypeScript** (`dashboard/`) communicates **exclusively via HTTP calls to FastAPI** (`POST /tasks`, `GET /tasks/{id}`, `GET /tasks/{id}/trace`, `GET /approvals`, `POST /approvals/{id}`, `GET /outbox`, `GET /incidents`, `POST /eval/runs`, `GET /eval/runs/{id}`) and never opens the SQLite database directly.
+3. **Local Demo Banner:** Both FastAPI OpenAPI docs and the React SOC Console display a clear banner stating GoalGuard is an unauthenticated local security research demo operating exclusively on synthetic data.
 
 ---
 
