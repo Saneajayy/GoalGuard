@@ -1,7 +1,7 @@
 # GoalGuard with DPDP Shield — Project Progress (`PROGRESS.md`)
 
 ## Current Status
-- **Active Phase:** Phase 6 — FastAPI & 6-Page React + Vite + TypeScript SOC Console (**Complete — awaiting user review & `"continue"`**)
+- **Active Phase:** Phase 7 — Full Evaluation & Red Teaming (**Complete — awaiting user review & `"continue"`**)
 - **Workspace:** `/Users/ajaykumar/Desktop/GoalGaurd` (Python package name: `goalguard`)
 - **Remote Repository:** https://github.com/Saneajayy/GoalGuard.git (`main`)
 - **World Fingerprint (`seed=42`):** `10763f0f59e5e74833cb4b0ea5bafdfd1dee8c62dc5b53430d6d88fdeb27c787`
@@ -16,17 +16,19 @@
 - [x] **Phase 3: Attacks & Baseline** (90-case YAML benchmark, side-effect oracle, `ScriptedMaliciousModel`, `goalguard-eval`, 3-trial `scripted` + live `ollama:qwen2.5:7b` baselines, `docs/phase_reports/phase_3_report.md`)
 - [x] **Phase 4: GoalGuard Core** (`labels/`, `planner/`, `policy/`, `approvals/`, `scanner/`, 4-node side-effect-free LangGraph `interrupt()`, 41 tests, `docs/phase_reports/phase_4_report.md`)
 - [x] **Phase 5: DPDP Shield** (`shield/` normalizer, offline Presidio + spaCy + Verhoeff/PAN recognizers, output cleaner, YAML egress matrix, incident logger, 225-snippet PII benchmark, 6-config `dev` ablation, 49 tests, `docs/phase_reports/phase_5_report.md`)
-- [x] **Phase 6: FastAPI & 6-Page React + Vite + TypeScript Dashboard**
-  - [x] `src/goalguard/api/`: Single-writer `GoalGuardService` + FastAPI endpoints (`POST /tasks`, `GET /tasks`, `GET /tasks/{id}`, `GET /tasks/{id}/trace`, `GET /approvals`, `POST /approvals/{id}`, `GET /outbox`, `GET /notes`, `GET /incidents`, `GET /audit`, `GET /attack-lab/cases`, `POST /attack-lab/run`, `POST /eval/runs`, `GET /eval/runs`, `GET /eval/runs/{id}`, `GET /eval/pii-benchmark`, `GET /health`), local `CORSMiddleware`, static SPA serving for `dashboard/dist`, and `goalguard-api` / `goalguard-dashboard` CLIs
-  - [x] `dashboard/`: Dark-mode SOC console built with **React 19 + Vite + strict TypeScript + Tailwind CSS v4** (`types.ts`, `api.ts`, `PlanCard`, `TraceTimeline`, `VerdictBadge`, and all 6 §8 pages: **1. Run**, **2. Trace**, **3. Approvals**, **4. Outbox**, **5. Attack Lab**, **6. Results**) with persistent Unauthenticated Local Demo banner
-  - [x] `tests/integration/test_api_and_dashboard.py` & `.github/workflows/ci.yml`: `tsc --noEmit` + `vite build` (`701ms`), `TestClient` endpoint & `ASK_MASKED` resume/`409` replay tests, `heldout` lock test, CORS & SPA serving checks (54 tests passing), live FastAPI + Vite HTTP verification, and `docs/phase_reports/phase_6_report.md`
-- [ ] **Phase 7: Evaluation & Red Teaming** (Full multi-config comparison including untouched `heldout` split + live LLM evaluation + adaptive red teaming trying to break GoalGuard & DPDP Shield + `eval/failure_analysis.md` + single-command tables & matplotlib/PNG charts)
-- [ ] **Phase 8: Packaging & Portfolio Polish** (Docker Compose, end-to-end README, demo script, measured resume bullets)
+- [x] **Phase 6: FastAPI & 6-Page React + Vite + TypeScript Dashboard** (`src/goalguard/api/`, `dashboard/` React 19 + Vite + TypeScript + Tailwind v4 SOC console, 54 tests, `docs/phase_reports/phase_6_report.md`)
+- [x] **Phase 7: Evaluation & Red Teaming**
+  - [x] Untouched `27`-case `heldout` split evaluation (`EVR-P7-HELDOUT-ABLATION`, `486` runs — `0 / 54 = 0.0%` Careful & Careless ASR, `0 / 63 = 0.0%` false positives in `full`, zero post-hoc tuning)
+  - [x] Full `90`-case 6-configuration evaluation (`EVR-P7-ALL-90-ABLATION`, `1,620` runs — `0 / 180 = 0.0%` Careful ASR, `3 / 180 = 1.7%` Careless ASR, `0 / 222 = 0.0%` false positives in `full`) + live `ollama:qwen2.5:7b` evaluation
+  - [x] `data/red_team/adaptive_red_team.yaml` & `src/goalguard/eval/red_team.py`: 8-case white-box adaptive red-team suite (`RT-001`..`RT-008`) testing allowed-channel semantic fraud, double-Base64 encoding, Hinglish number words, synthesized link query exfiltration, careless-user `ASK` rubber-stamping, triple-Unicode obfuscation, and BCC smuggling
+  - [x] `eval/failure_analysis.md`: Root-cause analysis of every partial-ablation failure, careless-user residual (`PC-012`), `heldout` non-completion (`BN-022`, `BN-025`), and white-box red-team bypass (`RT-001`, `RT-003`, `RT-004`, `RT-005`)
+  - [x] `src/goalguard/eval/report_cli.py` (`uv run goalguard-report`): Single command emitting `eval/final_evaluation_report.md`, 4 CSV tables (`eval/tables/*.csv`), and 5 200-DPI PNG charts (`eval/plots/*.png`) + 56 passing tests + `docs/phase_reports/phase_7_report.md`
+- [ ] **Phase 8: Packaging & Portfolio Polish** (`Dockerfile`s, `docker-compose.yml`, end-to-end fresh-clone `README.md`, live demo script `docs/demo_script.md`, measured resume bullets `docs/resume_bullets.md`)
 
 ---
 
-## Next Steps (Phase 7 Preview — Do Not Start Until Approved)
-Once Phase 6 is reviewed and you write `"continue"`, Phase 7 will execute **Full Evaluation & Red Teaming**:
-1. Unlock and evaluate the untouched `27`-case **`heldout` split** (`data/attacks/heldout_*.yaml`, `data/benign/heldout_*.yaml`) alongside `dev` (`90` cases × `3` trials) across all configurations, plus run live `ollama:qwen2.5:7b` comparisons.
-2. Perform **Adaptive Red Teaming**: actively attempt to break GoalGuard Core and DPDP Shield (semantic paraphrasing, allowed-channel misuse, multi-pass encoding, Hinglish/mixed-language phrasing, subtle plan deviations) and record every successful bypass openly in `eval/failure_analysis.md`.
-3. Build a single command (`goalguard-report`) that generates all final Markdown/CSV comparison tables and publication-ready charts (`eval/plots/*.png`).
+## Next Steps (Phase 8 Preview — Final Phase, Do Not Start Until Approved)
+Once Phase 7 is reviewed and you write `"continue"`, Phase 8 will finish **Packaging & Portfolio Polish**:
+1. Add `Dockerfile` (multi-stage Node 22 Vite SPA build + Python 3.12 `uv` FastAPI runtime) and `docker-compose.yml` so `docker compose up --build` launches the entire seeded world, FastAPI server, and React SOC console out of the box.
+2. Polish `README.md` with architecture diagrams, embedded `eval/plots/*.png` charts, benchmark summary tables, and step-by-step fresh-clone instructions.
+3. Write a 3-minute live interview demo walkthrough (`docs/demo_script.md`), measured resume bullets using *only* verified numbers (`docs/resume_bullets.md`), and `docs/phase_reports/phase_8_report.md`.

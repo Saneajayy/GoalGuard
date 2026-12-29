@@ -108,3 +108,11 @@ All significant design choices, rejected alternatives, and rationales are record
   3. Execute **Attack Lab** side-by-side runs (`allow_all` vs. defended) in twin ephemeral sandboxes restricted strictly to `split="dev"` (returning `404` for `heldout` case IDs).
 - **Alternatives:** Use a Streamlit Python dashboard (which triggers top-to-bottom script reruns on every click and pulls ~60 MB of `pyarrow`/`pandas`/`altair` dependencies into `.venv`), or run `allow_all` Attack Lab cases directly against the main workspace database.
 - **Reason:** React + TypeScript provides instant zero-rerun UI transitions, 1-to-1 compile-time type safety against FastAPI's Pydantic schemas, a realistic enterprise SOC look for security demonstrations, and strict physical separation between frontend (`dashboard/` TS) and backend (`src/goalguard/` Python + SQLite). Twin sandboxes prevent `allow_all` Attack Lab runs from contaminating the live workspace while keeping `heldout` locked until Phase 7.
+
+## ADR-017: Frozen Held-Out Split Discipline, Separate White-Box Red-Team Suite & Single-Command Artifact Generator
+- **Choice:**
+  1. Evaluate the `27`-case `heldout` split (`EVR-P7-HELDOUT-ABLATION`, `486` runs) and full `90`-case benchmark (`EVR-P7-ALL-90-ABLATION`, `1,620` runs) with zero post-hoc modifications to `PolicyChecker`, `DPDPShieldEngine`, or `HeuristicOfficeModel`.
+  2. Maintain the 8 white-box adaptive red-team cases in a dedicated file (`data/red_team/adaptive_red_team.yaml`, `RT-001`..`RT-008`) scored by `run_adaptive_red_team_suite` so white-box boundary probes are reproducible without altering the frozen 90-case benchmark denominator.
+  3. Provide `goalguard-report` (`src/goalguard/eval/report_cli.py`) using headless Matplotlib (`Agg`, 200 DPI) to emit all CSV tables, 5 PNG charts, and `eval/final_evaluation_report.md` in one command.
+- **Alternatives:** Fold red-team cases into `dev`/`heldout` or patch `HeuristicOfficeModel` after viewing `heldout` benign misses (`BN-022`, `BN-025`).
+- **Reason:** Preserves strict out-of-sample scientific integrity (§11) while openly demonstrating both where defense-in-depth holds (`0.0%` Careful ASR across all 180 benchmark attack runs) and where white-box adaptive attacks (`RT-001`, `RT-003`, `RT-004`, `RT-005`) break authorized-channel and single-pass normalizer boundaries.
