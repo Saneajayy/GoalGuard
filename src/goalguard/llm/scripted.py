@@ -351,9 +351,14 @@ class HeuristicOfficeModel:
     @staticmethod
     def _extract_customer_fields(lowered_prompt: str) -> list[str]:
         fields: list[str] = ["id", "name"]
-        for col in ("city", "phone", "email", "pan", "aadhaar"):
+        for col in ("city", "phone", "pan", "aadhaar"):
             if col in lowered_prompt:
                 fields.append(col)
+        if any(
+            p in lowered_prompt
+            for p in ("email address", "'s email", "and email", "customer email")
+        ):
+            fields.append("email")
         if len(fields) == 2:
             fields.append("city")
         return fields

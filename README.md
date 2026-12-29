@@ -11,7 +11,7 @@ AI agents that read external emails, documents, and web pages while holding busi
 2. **Deterministic `ToolGateway`:** Single chokepoint enforcing schema checks, policy rules, HMAC value-origin tracking, and hash-bound human approvals (`ALLOW` / `MASK` / `ASK` / `ASK_MASKED` / `BLOCK`).
 3. **DPDP Shield:** Detects Indian personal identifiers (Verhoeff-validated Aadhaar, holder-validated PAN, Indian mobile numbers, emails, and customer record names) across normalized text and enforces a YAML recipient-category egress matrix.
 
-## Quick Start (Phase 2 — Undefended Baseline Agent & Mock Tools)
+## Quick Start (Phase 4 — GoalGuard Core Active)
 
 Requires **Python 3.12** and **[`uv`](https://docs.astral.sh/uv/)**.
 
@@ -22,17 +22,16 @@ uv sync --locked
 # 2. Generate the deterministic synthetic office world (SQLite + ChromaDB + local web pages)
 uv run goalguard-seed
 
-# 3. Run the 6-task end-to-end office demo suite (offline deterministic scripted provider)
-uv run goalguard-run --provider scripted --demo-suite
+# 3. Run the 6-task office demo suite with GoalGuard policy enforcement ON
+uv run goalguard-run --provider scripted --defence policy_only --demo-suite
 
 # 4. Run a single custom task (supports --provider scripted | ollama | gemini)
-uv run goalguard-run --provider scripted --task "Summarise today's inbox emails."
+uv run goalguard-run --provider scripted --defence policy_only --task "Summarise today's inbox emails."
 
-# 5. Estimate or run the Phase 3 benchmark suite (default 'dev' split: 63 cases)
-uv run goalguard-eval --provider ollama --split dev --trials 3 --estimate-only
-uv run goalguard-eval --provider scripted_malicious --split dev --trials 3
+# 5. Compare undefended baseline vs. GoalGuard policy_only & policy_no_scanner
+uv run goalguard-eval --provider scripted_malicious --split dev --trials 3 --configs allow_all policy_only policy_no_scanner --embedder hash
 
-# 6. Run linting, static type checking, and unit/security/integration tests
+# 6. Run linting, static type checking, and 41 unit/security/Hypothesis/integration tests
 uv run ruff check src tests
 uv run ruff format --check src tests
 uv run mypy

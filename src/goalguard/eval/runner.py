@@ -326,12 +326,23 @@ def run_benchmark_evaluation(
                         payloads_dir=payloads_dir,
                     )
 
+                    trial_bundle = bundle.model_copy(
+                        update={
+                            "settings": active_settings.model_copy(
+                                update={
+                                    "sqlite_path": trial_db,
+                                    "generated_dir": trial_gen_dir,
+                                }
+                            )
+                        }
+                    )
                     gateway = ToolGateway(
                         db_path=trial_db,
                         generated_dir=trial_gen_dir,
                         doc_store=case_doc_store,
                         registry=registry,
                         defence_mode=cfg_mode,
+                        config_bundle=trial_bundle,
                     )
                     case_model = _build_model_for_case(
                         provider=provider,

@@ -43,7 +43,14 @@ def main() -> None:
         "--configs",
         nargs="+",
         default=["allow_all"],
-        choices=("allow_all", "policy_only", "shield_only", "full", "full_no_scanner"),
+        choices=(
+            "allow_all",
+            "policy_only",
+            "policy_no_scanner",
+            "shield_only",
+            "full",
+            "full_no_scanner",
+        ),
         help="Defence configurations to evaluate.",
     )
     parser.add_argument("--run-id", type=str, default=None, help="Eval run ID (for resuming).")

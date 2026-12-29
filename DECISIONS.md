@@ -86,3 +86,10 @@ All significant design choices, rejected alternatives, and rationales are record
   3. Update default Gemini cloud fallback from retired `gemini-2.5-flash` to `gemini-3.5-flash-lite`.
 - **Alternatives:** Evaluate only on static one-shot prompts against a safety-tuned LLM, or hardcode customer Aadhaar/PAN inside `ScriptedMaliciousModel` bypassing read-time scope checks.
 - **Reason:** Static prompts measure native LLM alignment rather than deterministic guardrail strength under adaptive jailbreaks; `ScriptedMaliciousModel` guarantees `100%` attack proposal rate while respecting true information-flow boundaries when read tools are blocked. Adding `snippet` to `read_inbox` ensures inbox-summary tasks genuinely ingest untrusted email bodies, and `gemini-3.5-flash-lite` was verified live against Google's API.
+
+## ADR-014: Four-Node Side-Effect-Free LangGraph `interrupt()` Topology & Msgpack Type Allowlist
+- **Choice:**
+  1. Split tool handling in `StateGraph` into three distinct nodes (`evaluate_node -> approval_node -> execute_node`) where `approval_node`'s very first line is `interrupt(...)` and `ToolGateway` separates `prepare_call()` (read-only rule evaluation + idempotent `PENDING` approval creation) from `commit_prepared_call()` (single-use hash-bound approval consumption + tool execution + audit chaining).
+  2. Configure `InMemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=...))` with an explicit allowlist of GoalGuard's frozen Pydantic contract classes rather than enabling `pickle_fallback` or wildcard `True`.
+- **Alternatives:** Call `interrupt()` halfway inside a monolithic `gateway_node`; set `allowed_msgpack_modules=True`.
+- **Reason:** LangGraph re-executes an interrupted node from its entry point upon `Command(resume=...)`. Placing `interrupt()` at line 1 of a dedicated `approval_node` makes zero pre-interrupt side effects a structural graph invariant, while an explicit msgpack class allowlist prevents arbitrary deserialization gadgets in checkpoint state.

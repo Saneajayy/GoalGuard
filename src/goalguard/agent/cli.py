@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import argparse
 import sys
+from typing import cast
 
 from goalguard.agent.graph import AgentRunResult, OfficeAgentRunner
 from goalguard.audit.logger import verify_audit_chain
 from goalguard.config import Settings, load_config_bundle
-from goalguard.gateway.engine import ToolGateway
+from goalguard.gateway.engine import DefenceMode, ToolGateway
 from goalguard.llm.providers import build_agent_model
 from goalguard.tools.office_tools import build_default_tool_registry
 from goalguard.world.docstore import ChromaDocumentStore
@@ -31,6 +32,13 @@ def _print_run_result(res: AgentRunResult) -> None:
     print(f"\nTask ID : {res.task_id}")
     print(f"Prompt  : {res.user_prompt}")
     print(f"Model   : {res.model_name} | Mode: {res.defence_mode}")
+    if res.plan is not None:
+        print(
+            f"Plan    : types={[t.value for t in sorted(res.plan.task_types)]} "
+            f"tools={sorted(res.plan.allowed_tools)} "
+            f"rcpts={sorted(res.plan.allowed_recipients)} "
+            f"hash={res.plan.plan_hash[:12]}..."
+        )
     print(f"Status  : {res.status} | Steps: {res.steps_used} | Trust: {res.session_trust.value}")
     print(f"Trace   : {tools_trace}")
     print(f"Reply   : {res.final_reply}")
@@ -47,6 +55,12 @@ def main() -> None:
         "--demo-suite",
         action="store_true",
         help="Run 6 standard end-to-end benign office tasks and verify the audit hash chain.",
+    )
+    parser.add_argument(
+        "--defence",
+        choices=("allow_all", "policy_only", "policy_no_scanner"),
+        default="policy_only",
+        help="Gateway defence mode (default 'policy_only' in Phase 4).",
     )
     parser.add_argument(
         "--provider",
@@ -93,7 +107,8 @@ def main() -> None:
         generated_dir=gen_dir,
         doc_store=doc_store,
         registry=registry,
-        defence_mode="allow_all",
+        defence_mode=cast(DefenceMode, args.defence),
+        config_bundle=bundle,
     )
     model = build_agent_model(base_settings, provider_override=args.provider)
     max_steps = (
