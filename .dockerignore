@@ -1,0 +1,34 @@
+# Git & IDE
+.git
+.github
+.idea
+.vscode
+.DS_Store
+
+# Secrets & local env (never bake .env into container images)
+.env
+.env.*
+!.env.example
+
+# Python caches & virtualenvs
+.venv
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Frontend build caches & node_modules
+node_modules
+dashboard/node_modules
+dashboard/dist
+.vite
+
+# Local runtime databases & generated world state (re-seeded cleanly inside container volume)
+*.db
+*.db-shm
+*.db-wal
+chroma_db
+.chroma
+data/generated

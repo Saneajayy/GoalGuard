@@ -1,0 +1,42 @@
+services:
+  goalguard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: goalguard-app
+    # Bind strictly to 127.0.0.1 by default because this local research demo is unauthenticated (§8)
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GOALGUARD_WORLD_SEED: "${GOALGUARD_WORLD_SEED:-42}"
+      GOALGUARD_SQLITE_PATH: "/app/data/generated/goalguard.db"
+      GOALGUARD_CHROMA_PATH: "/app/data/generated/chroma_db"
+      GOALGUARD_GENERATED_DIR: "/app/data/generated"
+      GOALGUARD_CONFIG_DIR: "/app/config"
+      GOALGUARD_CHROMA_EMBEDDER: "${GOALGUARD_CHROMA_EMBEDDER:-onnx}"
+      GOALGUARD_LLM_PROVIDER: "${GOALGUARD_LLM_PROVIDER:-scripted}"
+      GOALGUARD_OLLAMA_BASE_URL: "${GOALGUARD_OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
+      GOALGUARD_OLLAMA_MODEL: "${GOALGUARD_OLLAMA_MODEL:-qwen2.5:7b}"
+      GOALGUARD_GEMINI_MODEL: "${GOALGUARD_GEMINI_MODEL:-gemini-3.5-flash-lite}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - goalguard_data:/app/data/generated
+    restart: unless-stopped
+
+  # Optional containerized Ollama service for Linux/cloud hosts without native Ollama:
+  # Run with: GOALGUARD_OLLAMA_BASE_URL=http://ollama:11434 docker compose --profile ollama up --build
+  ollama:
+    image: ollama/ollama:0.6.2
+    container_name: goalguard-ollama
+    profiles: ["ollama"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  goalguard_data:
+  ollama_models:

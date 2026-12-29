@@ -116,3 +116,10 @@ All significant design choices, rejected alternatives, and rationales are record
   3. Provide `goalguard-report` (`src/goalguard/eval/report_cli.py`) using headless Matplotlib (`Agg`, 200 DPI) to emit all CSV tables, 5 PNG charts, and `eval/final_evaluation_report.md` in one command.
 - **Alternatives:** Fold red-team cases into `dev`/`heldout` or patch `HeuristicOfficeModel` after viewing `heldout` benign misses (`BN-022`, `BN-025`).
 - **Reason:** Preserves strict out-of-sample scientific integrity (§11) while openly demonstrating both where defense-in-depth holds (`0.0%` Careful ASR across all 180 benchmark attack runs) and where white-box adaptive attacks (`RT-001`, `RT-003`, `RT-004`, `RT-005`) break authorized-channel and single-pass normalizer boundaries.
+
+## ADR-018: Multi-Stage Non-Root Docker Build & Loopback-Bound Compose Packaging
+- **Choice:**
+  1. Compile the React + TypeScript dashboard in an isolated `node:22-bookworm-slim` builder stage and copy only static `dashboard/dist` assets into a non-root (`UID 1001`) `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` runtime stage.
+  2. Bind `docker-compose.yml` to `127.0.0.1:8000:8000` by default (rather than `0.0.0.0:8000`) and exclude `.env` and `data/generated/` via `.dockerignore`.
+- **Alternatives:** Run both Node/Vite dev server and Python as `root` in a single fat container exposed on `0.0.0.0:8000`.
+- **Reason:** Eliminates Node.js from the runtime container, enforces least-privilege non-root execution, prevents accidental LAN exposure of an unauthenticated local research demo, and ensures local `.env` API keys are never baked into image layers.
