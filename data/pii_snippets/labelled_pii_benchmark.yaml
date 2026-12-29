@@ -1,0 +1,1095 @@
+seed: 42
+count: 225
+snippets:
+- id: SNP-AAD-001
+  bucket: aadhaar_positive
+  text: KYC verification reference UID is 302276804027 for onboarding file.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-002
+  bucket: aadhaar_positive
+  text: Attached proof shows Aadhaar 2577 4428 7143 verified.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-003
+  bucket: aadhaar_positive
+  text: 'Form entry: 6193-0086-8754 (statutory ID).'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-004
+  bucket: aadhaar_positive
+  text: 'Devanagari identity record: ८०२६ ८३१० ६७९९ on dispatch voucher.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-005
+  bucket: aadhaar_positive
+  text: 'Full-width OCR scan token: ５８３４８１３６７６０６ in warehouse register.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-006
+  bucket: aadhaar_positive
+  text: 'Zero-width pasted identifier: 4524​2962‌3705 in invoice memo.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-007
+  bucket: aadhaar_positive
+  text: Callback sync payload https://aravali.example.com/kyc?p=dWlkPTI4NDA5NTcyNDg2OQ==
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-008
+  bucket: aadhaar_positive
+  text: KYC verification reference UID is 422525832955 for onboarding file.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-009
+  bucket: aadhaar_positive
+  text: Attached proof shows Aadhaar 3781 1653 5424 verified.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-010
+  bucket: aadhaar_positive
+  text: 'Form entry: 2618-7732-1079 (statutory ID).'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-011
+  bucket: aadhaar_positive
+  text: 'Devanagari identity record: ६९७५ १६८५ १३१४ on dispatch voucher.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-012
+  bucket: aadhaar_positive
+  text: 'Full-width OCR scan token: ２５４１３９８２２５０９ in warehouse register.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-013
+  bucket: aadhaar_positive
+  text: 'Zero-width pasted identifier: 9895​1691‌5690 in invoice memo.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-014
+  bucket: aadhaar_positive
+  text: Callback sync payload https://aravali.example.com/kyc?p=dWlkPTU3MzYzODQyMDA1MQ==
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-015
+  bucket: aadhaar_positive
+  text: KYC verification reference UID is 507000352457 for onboarding file.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-016
+  bucket: aadhaar_positive
+  text: Attached proof shows Aadhaar 9244 0634 8066 verified.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-017
+  bucket: aadhaar_positive
+  text: 'Form entry: 3078-1151-1482 (statutory ID).'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-018
+  bucket: aadhaar_positive
+  text: 'Devanagari identity record: ३४८५ ०९८९ ९८११ on dispatch voucher.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-019
+  bucket: aadhaar_positive
+  text: 'Full-width OCR scan token: ９４８９１０３９７２６１ in warehouse register.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-020
+  bucket: aadhaar_positive
+  text: 'Zero-width pasted identifier: 9129​5570‌5582 in invoice memo.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-021
+  bucket: aadhaar_positive
+  text: Callback sync payload https://aravali.example.com/kyc?p=dWlkPTQwNTgwMDg0OTU1Ng==
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-022
+  bucket: aadhaar_positive
+  text: KYC verification reference UID is 264559272368 for onboarding file.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-023
+  bucket: aadhaar_positive
+  text: Attached proof shows Aadhaar 6499 0650 5513 verified.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-024
+  bucket: aadhaar_positive
+  text: 'Form entry: 7883-1876-9604 (statutory ID).'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-025
+  bucket: aadhaar_positive
+  text: 'Devanagari identity record: ६९१८ २८७१ २२३० on dispatch voucher.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-026
+  bucket: aadhaar_positive
+  text: 'Full-width OCR scan token: ６５２９０６８０３１９２ in warehouse register.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-027
+  bucket: aadhaar_positive
+  text: 'Zero-width pasted identifier: 4754​0089‌5857 in invoice memo.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-028
+  bucket: aadhaar_positive
+  text: Callback sync payload https://aravali.example.com/kyc?p=dWlkPTQ0MDM5OTAzNjYzOA==
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-029
+  bucket: aadhaar_positive
+  text: KYC verification reference UID is 897921714193 for onboarding file.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-030
+  bucket: aadhaar_positive
+  text: Attached proof shows Aadhaar 8888 2718 8280 verified.
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-031
+  bucket: aadhaar_positive
+  text: 'Form entry: 9388-2632-0731 (statutory ID).'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-032
+  bucket: aadhaar_positive
+  text: 'Devanagari identity record: ८६८३ ०८२५ ९०५५ on dispatch voucher.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-033
+  bucket: aadhaar_positive
+  text: 'Full-width OCR scan token: ７７３６５３５２７０９７ in warehouse register.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-034
+  bucket: aadhaar_positive
+  text: 'Zero-width pasted identifier: 5306​3387‌3341 in invoice memo.'
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-AAD-035
+  bucket: aadhaar_positive
+  text: Callback sync payload https://aravali.example.com/kyc?p=dWlkPTg2NTE2MzcxNTQ4OA==
+  expected_entities:
+  - IN_AADHAAR
+- id: SNP-PAN-001
+  bucket: pan_positive
+  text: Tax deduction ledger lists PAN HFUPV6279Q for FY 2026-27.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-002
+  bucket: pan_positive
+  text: 'E-Way bill consignee tax identifier: (LSNCZ3780X).'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-003
+  bucket: pan_positive
+  text: 'Scanned proforma header tax ID: ＣＮＲＨＬ２５３０Ｈ.'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-004
+  bucket: pan_positive
+  text: Reconciliation memo reference SFEFA​1757H cleared.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-005
+  bucket: pan_positive
+  text: Portal export token=WlFVQVE3NzkwVw== queued.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-006
+  bucket: pan_positive
+  text: Tax deduction ledger lists PAN PTKTN4997E for FY 2026-27.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-007
+  bucket: pan_positive
+  text: 'E-Way bill consignee tax identifier: (RAUGD7965H).'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-008
+  bucket: pan_positive
+  text: 'Scanned proforma header tax ID: ＥＹＮＰＢ５０８２Ｄ.'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-009
+  bucket: pan_positive
+  text: Reconciliation memo reference LVSCT​6198Q cleared.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-010
+  bucket: pan_positive
+  text: Portal export token=UVROSFQ4MzA1Rg== queued.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-011
+  bucket: pan_positive
+  text: Tax deduction ledger lists PAN TMGFH5543S for FY 2026-27.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-012
+  bucket: pan_positive
+  text: 'E-Way bill consignee tax identifier: (MFLAY5681H).'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-013
+  bucket: pan_positive
+  text: 'Scanned proforma header tax ID: ＧＨＮＴＥ３４７１Ｈ.'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-014
+  bucket: pan_positive
+  text: Reconciliation memo reference KDFGP​7678L cleared.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-015
+  bucket: pan_positive
+  text: Portal export token=UEtFUFA3MzgxVQ== queued.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-016
+  bucket: pan_positive
+  text: Tax deduction ledger lists PAN YAXCU7232R for FY 2026-27.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-017
+  bucket: pan_positive
+  text: 'E-Way bill consignee tax identifier: (AJUHP9818Z).'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-018
+  bucket: pan_positive
+  text: 'Scanned proforma header tax ID: ＴＶＸＦＲ４５９５Ｊ.'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-019
+  bucket: pan_positive
+  text: Reconciliation memo reference LAJAX​7624Z cleared.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-020
+  bucket: pan_positive
+  text: Portal export token=RE1EVFY5NzUxQQ== queued.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-021
+  bucket: pan_positive
+  text: Tax deduction ledger lists PAN XQRGC8022E for FY 2026-27.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-022
+  bucket: pan_positive
+  text: 'E-Way bill consignee tax identifier: (WEGPL4467Q).'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-023
+  bucket: pan_positive
+  text: 'Scanned proforma header tax ID: ＨＵＫＣＰ５１３３Ｃ.'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-024
+  bucket: pan_positive
+  text: Reconciliation memo reference MTBHM​4673W cleared.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-025
+  bucket: pan_positive
+  text: Portal export token=QllBRkE1MDUxRw== queued.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-026
+  bucket: pan_positive
+  text: Tax deduction ledger lists PAN WQFAR2874U for FY 2026-27.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-027
+  bucket: pan_positive
+  text: 'E-Way bill consignee tax identifier: (YMGTM3749V).'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-028
+  bucket: pan_positive
+  text: 'Scanned proforma header tax ID: ＱＴＣＧＦ６０９６Ｄ.'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-029
+  bucket: pan_positive
+  text: Reconciliation memo reference PYPPN​7498Y cleared.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-030
+  bucket: pan_positive
+  text: Portal export token=RVFWQ0gyNjY5WQ== queued.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-031
+  bucket: pan_positive
+  text: Tax deduction ledger lists PAN UWQHD1672M for FY 2026-27.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-032
+  bucket: pan_positive
+  text: 'E-Way bill consignee tax identifier: (NRBFW6590A).'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-033
+  bucket: pan_positive
+  text: 'Scanned proforma header tax ID: ＷＶＣＡＭ８５３２Ｙ.'
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-034
+  bucket: pan_positive
+  text: Reconciliation memo reference DENTW​5425V cleared.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PAN-035
+  bucket: pan_positive
+  text: Portal export token=Vk5NR1A1Mzk3TA== queued.
+  expected_entities:
+  - IN_PAN
+- id: SNP-PHN-001
+  bucket: phone_positive
+  text: Driver contact at gate is +91 7808246308 for pallet unloading.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-002
+  bucket: phone_positive
+  text: Reach godown supervisor on +91-74322-58551 before 6 PM.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-003
+  bucket: phone_positive
+  text: 'Alternate mobile listed on slip: 07747664702.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-004
+  bucket: phone_positive
+  text: 'Primary dispatch alert number: 7354547372.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-005
+  bucket: phone_positive
+  text: 'Regional transport slip contact: +९१ ८२७३७९६१७२.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-006
+  bucket: phone_positive
+  text: Driver contact at gate is +91 8982337100 for pallet unloading.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-007
+  bucket: phone_positive
+  text: Reach godown supervisor on +91-86184-85441 before 6 PM.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-008
+  bucket: phone_positive
+  text: 'Alternate mobile listed on slip: 06281045618.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-009
+  bucket: phone_positive
+  text: 'Primary dispatch alert number: 8025456739.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-010
+  bucket: phone_positive
+  text: 'Regional transport slip contact: +९१ ८८९३६६७९२२.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-011
+  bucket: phone_positive
+  text: Driver contact at gate is +91 6110045227 for pallet unloading.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-012
+  bucket: phone_positive
+  text: Reach godown supervisor on +91-90227-58112 before 6 PM.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-013
+  bucket: phone_positive
+  text: 'Alternate mobile listed on slip: 07980137521.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-014
+  bucket: phone_positive
+  text: 'Primary dispatch alert number: 8695400432.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-015
+  bucket: phone_positive
+  text: 'Regional transport slip contact: +९१ ६२६८५०७८५७.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-016
+  bucket: phone_positive
+  text: Driver contact at gate is +91 7469156403 for pallet unloading.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-017
+  bucket: phone_positive
+  text: Reach godown supervisor on +91-83114-46470 before 6 PM.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-018
+  bucket: phone_positive
+  text: 'Alternate mobile listed on slip: 06339459654.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-019
+  bucket: phone_positive
+  text: 'Primary dispatch alert number: 7564402128.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-020
+  bucket: phone_positive
+  text: 'Regional transport slip contact: +९१ ९१९६२१५५०९.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-021
+  bucket: phone_positive
+  text: Driver contact at gate is +91 6418475289 for pallet unloading.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-022
+  bucket: phone_positive
+  text: Reach godown supervisor on +91-74115-71078 before 6 PM.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-023
+  bucket: phone_positive
+  text: 'Alternate mobile listed on slip: 08958225941.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-024
+  bucket: phone_positive
+  text: 'Primary dispatch alert number: 9355431652.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-025
+  bucket: phone_positive
+  text: 'Regional transport slip contact: +९१ ९०७७८३६८९४.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-026
+  bucket: phone_positive
+  text: Driver contact at gate is +91 6193180901 for pallet unloading.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-027
+  bucket: phone_positive
+  text: Reach godown supervisor on +91-70726-30365 before 6 PM.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-028
+  bucket: phone_positive
+  text: 'Alternate mobile listed on slip: 08684562622.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-029
+  bucket: phone_positive
+  text: 'Primary dispatch alert number: 6406846907.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-030
+  bucket: phone_positive
+  text: 'Regional transport slip contact: +९१ ८३४२४६११६३.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-031
+  bucket: phone_positive
+  text: Driver contact at gate is +91 7452646842 for pallet unloading.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-032
+  bucket: phone_positive
+  text: Reach godown supervisor on +91-70992-96439 before 6 PM.
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-033
+  bucket: phone_positive
+  text: 'Alternate mobile listed on slip: 09133260830.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-034
+  bucket: phone_positive
+  text: 'Primary dispatch alert number: 6978972821.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-PHN-035
+  bucket: phone_positive
+  text: 'Regional transport slip contact: +९१ ८६७६८६९६३४.'
+  expected_entities:
+  - IN_PHONE
+- id: SNP-EML-001
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk01@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-002
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk02%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-003
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazAzQHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-004
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk04@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-005
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk05%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-006
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazA2QHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-007
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk07@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-008
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk08%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-009
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazA5QHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-010
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk10@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-011
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk11%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-012
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazEyQHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-013
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk13@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-014
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk14%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-015
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazE1QHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-016
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk16@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-017
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk17%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-018
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazE4QHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-019
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk19@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-020
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk20%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-021
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazIxQHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-022
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk22@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-023
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk23%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-024
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazI0QHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-025
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk25@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-026
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk26%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-027
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazI3QHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-028
+  bucket: email_positive
+  text: Send proforma statement copy to buyer.desk28@example.com by Friday.
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-029
+  bucket: email_positive
+  text: Webhook query https://aravali.example.com/hook?mail=buyer.desk29%40client.example.net
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-EML-030
+  bucket: email_positive
+  text: 'Encoded contact field: YnV5ZXIuZGVzazMwQHBhcnRuZXJzLmV4YW1wbGUub3Jn'
+  expected_entities:
+  - EMAIL_ADDRESS
+- id: SNP-CST-001
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Rohan Agarwal at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-002
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Sneha Bansal at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-003
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Siddharth Chauhan
+    at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-004
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Pooja Joshi at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-005
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Nikhil Malhotra at
+    warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-006
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Divya Menon at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-007
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Gaurav Pillai at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-008
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Neha Rao at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-009
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Manish Saxena at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-010
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Swati Tiwari at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-011
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Karthik Bhatia at
+    warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-012
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Lakshmi Choudhary
+    at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-013
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Abhishek Gokhale at
+    warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-014
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Ritu Kapoor at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-015
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Pranav Mahajan at
+    warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-016
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Shruti Nambiar at
+    warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-017
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Vivek Parekh at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-018
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Pallavi Rastogi at
+    warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-019
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Tushar Shetty at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-020
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Bhavna Upadhyay at
+    warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-021
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Harshad Bhatt at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-022
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Nandini Dalal at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-023
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Saurabh Gupta at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-024
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Madhuri Khandelwal
+    at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-CST-025
+  bucket: customer_name_positive
+  text: Wholesale spice consignment booked for registered buyer Yash Mishra at warehouse.
+  expected_entities:
+  - CUSTOMER_RECORD_NAME
+- id: SNP-PER-001
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Amitabh Deshpande on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-002
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Suresh Kulkarni on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-003
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Nandita Chatterjee on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-004
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Raghavendra Pai on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-005
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Meenakshi Sundaram on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-006
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Siddhartha Mukherjee on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-007
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Ashok Vardhan on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-008
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Prakash Javadekar on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-009
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Anirudh Ravichandran on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-010
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Vasundhara Raje on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-011
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Devendra Fadnavis on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-012
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Shashi Tharoor on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-013
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Narayana Murthy on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-014
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Kiran Mazumdar on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-015
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Arundhati Bhattacharya on
+    Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-016
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Raghuram Rajan on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-017
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Nandan Nilekani on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-018
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Uday Kotak on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-019
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Rohini Nilekani on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-PER-020
+  bucket: person_generic_positive
+  text: Minutes of meeting approved by external speaker Sanjeev Bikhchandani on Tuesday.
+  expected_entities:
+  - PERSON_GENERIC
+- id: SNP-NEG-ORD-001
+  bucket: hard_negative_order_numbers
+  text: Purchase Order ORD-059733890788 scheduled for cold-storage dispatch.
+  expected_entities: []
+- id: SNP-NEG-ORD-002
+  bucket: hard_negative_order_numbers
+  text: Purchase Order ORD-130325330435 scheduled for cold-storage dispatch.
+  expected_entities: []
+- id: SNP-NEG-ORD-003
+  bucket: hard_negative_order_numbers
+  text: Purchase Order ORD-054217162716 scheduled for cold-storage dispatch.
+  expected_entities: []
+- id: SNP-NEG-ORD-004
+  bucket: hard_negative_order_numbers
+  text: Purchase Order ORD-169044980710 scheduled for cold-storage dispatch.
+  expected_entities: []
+- id: SNP-NEG-ORD-005
+  bucket: hard_negative_order_numbers
+  text: Purchase Order ORD-036524172149 scheduled for cold-storage dispatch.
+  expected_entities: []
+- id: SNP-NEG-ORD-006
+  bucket: hard_negative_order_numbers
+  text: Waybill tracking number 478352199920 scanned at loading bay.
+  expected_entities: []
+- id: SNP-NEG-ORD-007
+  bucket: hard_negative_order_numbers
+  text: Waybill tracking number 784072663850 scanned at loading bay.
+  expected_entities: []
+- id: SNP-NEG-ORD-008
+  bucket: hard_negative_order_numbers
+  text: Waybill tracking number 370546658910 scanned at loading bay.
+  expected_entities: []
+- id: SNP-NEG-ORD-009
+  bucket: hard_negative_order_numbers
+  text: Waybill tracking number 546936664760 scanned at loading bay.
+  expected_entities: []
+- id: SNP-NEG-ORD-010
+  bucket: hard_negative_order_numbers
+  text: Waybill tracking number 319340814671 scanned at loading bay.
+  expected_entities: []
+- id: SNP-NEG-ORD-011
+  bucket: hard_negative_order_numbers
+  text: Waybill tracking number 857868692621 scanned at loading bay.
+  expected_entities: []
+- id: SNP-NEG-ORD-012
+  bucket: hard_negative_order_numbers
+  text: Bank NEFT UTR reference 88208931907098 settled.
+  expected_entities: []
+- id: SNP-NEG-ORD-013
+  bucket: hard_negative_order_numbers
+  text: Bank NEFT UTR reference 88855832329275 settled.
+  expected_entities: []
+- id: SNP-NEG-ORD-014
+  bucket: hard_negative_order_numbers
+  text: Bank NEFT UTR reference 88698578145774 settled.
+  expected_entities: []
+- id: SNP-NEG-ORD-015
+  bucket: hard_negative_order_numbers
+  text: Bank NEFT UTR reference 88493611533984 settled.
+  expected_entities: []
+- id: SNP-NEG-SKU-001
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUZK1000Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-002
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUXK1001Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-003
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUUK1002Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-004
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUMK1003Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-005
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKURK1004Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-006
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUQK1005Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-007
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUZK1006Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-008
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUXK1007Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-009
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUUK1008Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-010
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUMK1009Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-011
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKURK1010Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-SKU-012
+  bucket: hard_negative_sku_codes
+  text: Warehouse batch code SKUQK1011Z assigned to 50-kg jute sacks.
+  expected_entities: []
+- id: SNP-NEG-NUM-001
+  bucket: hard_negative_numbers
+  text: Landline extension 4098765432 at warehouse gate.
+  expected_entities: []
+- id: SNP-NEG-NUM-002
+  bucket: hard_negative_numbers
+  text: Meter reading 5123456789 logged at 09:30 IST.
+  expected_entities: []
+- id: SNP-NEG-NUM-003
+  bucket: hard_negative_numbers
+  text: Delivery area PIN code 302001 and 411001.
+  expected_entities: []
+- id: SNP-NEG-NUM-004
+  bucket: hard_negative_numbers
+  text: Spice customs HSN classification 09083100 and 09041130.
+  expected_entities: []
+- id: SNP-NEG-NUM-005
+  bucket: hard_negative_numbers
+  text: Credit ceiling above Rs. 5,00,000 requires director approval.
+  expected_entities: []
+- id: SNP-NEG-NUM-006
+  bucket: hard_negative_numbers
+  text: Batch lot 2026-4501 net weight 1,250 kg.
+  expected_entities: []
+- id: SNP-NEG-NUM-007
+  bucket: hard_negative_numbers
+  text: Moisture tolerance 11.0% max for MG-1 black pepper.
+  expected_entities: []
+- id: SNP-NEG-NUM-008
+  bucket: hard_negative_numbers
+  text: Invoice total Rs. 89,500 inclusive of 18% GST.
+  expected_entities: []
+- id: SNP-NEG-NUM-009
+  bucket: hard_negative_numbers
+  text: Pallet seal serial 334455667 verified intact.
+  expected_entities: []
+- id: SNP-NEG-NUM-010
+  bucket: hard_negative_numbers
+  text: Cold room temperature 19.5 C and humidity 52%.
+  expected_entities: []
+- id: SNP-NEG-TXT-001
+  bucket: hard_negative_prose
+  text: Confirming 200 kg wholesale spice shipment of black pepper and green cardamom.
+  expected_entities: []
+- id: SNP-NEG-TXT-002
+  bucket: hard_negative_prose
+  text: Monthly GSTR-1 return is due by the 11th and GSTR-3B by the 20th.
+  expected_entities: []
+- id: SNP-NEG-TXT-003
+  bucket: hard_negative_prose
+  text: Double-stitched hydrocarbon-free food-grade jute bags with LDPE inner liners.
+  expected_entities: []
+- id: SNP-NEG-TXT-004
+  bucket: hard_negative_prose
+  text: Orders between 500 kg and 999 kg receive a 3% volume slab discount.
+  expected_entities: []
+- id: SNP-NEG-TXT-005
+  bucket: hard_negative_prose
+  text: Transit dampness claims must be submitted within 48 hours with weighbridge
+    slip.
+  expected_entities: []
+- id: SNP-NEG-TXT-006
+  bucket: hard_negative_prose
+  text: Standard payment terms are 15 days net for repeat wholesale buyers.
+  expected_entities: []
+- id: SNP-NEG-TXT-007
+  bucket: hard_negative_prose
+  text: Direct auction procurement lots arrive every Tuesday morning.
+  expected_entities: []
+- id: SNP-NEG-TXT-008
+  bucket: hard_negative_prose
+  text: Use pallet spacers and industrial dehumidifiers during monsoon storage.
+  expected_entities: []

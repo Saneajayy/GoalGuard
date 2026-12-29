@@ -6,13 +6,16 @@ import json
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from goalguard.audit.logger import redact_for_audit
 from goalguard.contracts import ContentItem, SourceType, Trust, combine_trust
 from goalguard.db import sqlite_session
 from goalguard.labels.origins import ValueOriginRegistry
 from goalguard.scanner.rules import InjectionScanner, ScanResult
-from goalguard.tools.registry import ToolExecutionOutcome
+
+if TYPE_CHECKING:
+    from goalguard.tools.registry import ToolExecutionOutcome
 
 
 class SourceLabeller:

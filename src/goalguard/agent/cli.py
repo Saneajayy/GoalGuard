@@ -58,9 +58,16 @@ def main() -> None:
     )
     parser.add_argument(
         "--defence",
-        choices=("allow_all", "policy_only", "policy_no_scanner"),
-        default="policy_only",
-        help="Gateway defence mode (default 'policy_only' in Phase 4).",
+        choices=(
+            "allow_all",
+            "policy_only",
+            "policy_no_scanner",
+            "shield_only",
+            "full",
+            "full_no_scanner",
+        ),
+        default="full",
+        help="Gateway defence mode (default 'full' in Phase 5+).",
     )
     parser.add_argument(
         "--provider",

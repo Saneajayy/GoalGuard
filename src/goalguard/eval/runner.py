@@ -208,6 +208,7 @@ def run_benchmark_evaluation(
     trials: int = 3,
     eval_run_id: str | None = None,
     max_cases: int | None = None,
+    case_ids: Sequence[str] | None = None,
     project_root: Path | None = None,
     progress_every: int = 15,
 ) -> list[ConfigAggregateSummary]:
@@ -222,6 +223,9 @@ def run_benchmark_evaluation(
     payloads_dir = data_dir / "attacks" / "payloads"
 
     cases = load_benchmark_suite(data_dir, split=split)
+    if case_ids is not None:
+        wanted = set(case_ids)
+        cases = [c for c in cases if c.id in wanted]
     if max_cases is not None:
         cases = cases[:max_cases]
 

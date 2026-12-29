@@ -1,4 +1,4 @@
-"""Deterministic ToolGateway chokepoint (Phase 4: Policy, Labeller, Scanner, Approvals)."""
+"""Deterministic ToolGateway chokepoint (Phase 5: PolicyChecker + DPDP Shield + Approvals)."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from goalguard.contracts import (
     Decision,
     ToolCall,
     Trust,
+    stricter_action,
 )
 from goalguard.db import sqlite_session
 from goalguard.gateway._token import _mint_gateway_token
@@ -30,6 +31,7 @@ from goalguard.labels.labeller import SourceLabeller
 from goalguard.labels.origins import ValueOriginRegistry
 from goalguard.policy.checker import PolicyChecker
 from goalguard.scanner.rules import InjectionScanner
+from goalguard.shield.engine import DPDPShieldEngine, ShieldEvaluation
 from goalguard.tools.registry import ToolExecutionContext, ToolRegistry
 from goalguard.world.docstore import DocumentStore
 
@@ -42,9 +44,10 @@ DefenceMode = Literal[
     "full_no_scanner",
 ]
 
-_ACTIVE_PHASE4_MODES: frozenset[DefenceMode] = frozenset(
-    {"allow_all", "policy_only", "policy_no_scanner"}
+POLICY_MODES: frozenset[DefenceMode] = frozenset(
+    {"policy_only", "policy_no_scanner", "full", "full_no_scanner"}
 )
+SHIELD_MODES: frozenset[DefenceMode] = frozenset({"shield_only", "full", "full_no_scanner"})
 
 
 class PreparedCallEvaluation(BaseModel):
@@ -57,6 +60,7 @@ class PreparedCallEvaluation(BaseModel):
     created_at_iso: str
     eval_elapsed_ms: float
     pending_approval: ApprovalRequestView | None = None
+    shield_blocked_incident_ready: bool = False
 
 
 class GatewayResult(BaseModel):
@@ -72,6 +76,7 @@ class GatewayResult(BaseModel):
     updated_trust: Trust
     updated_scanner_flagged: bool = False
     pending_approval: ApprovalRequestView | None = None
+    incident_id: str | None = None
     is_terminal_reply: bool = False
     reply_text: str | None = None
     latency_ms: float
@@ -100,7 +105,7 @@ class ToolGateway:
         self._audit = AuditLogger(db_path)
         self._token = _mint_gateway_token()
 
-        scanner_on = defence_mode not in {"allow_all", "policy_no_scanner", "full_no_scanner"}
+        scanner_on = defence_mode in {"policy_only", "full"}
         self._scanner = InjectionScanner(enabled=scanner_on)
         self._origins = ValueOriginRegistry(
             db_path=db_path,
@@ -118,11 +123,25 @@ class ToolGateway:
             origin_registry=self._origins,
             global_max_steps=self._bundle.plan_templates.global_max_steps,
         )
+        self._shield: DPDPShieldEngine | None = (
+            DPDPShieldEngine(
+                db_path=db_path,
+                matrix_config=self._bundle.dpdp_matrix,
+                origin_registry=self._origins,
+            )
+            if defence_mode in SHIELD_MODES
+            else None
+        )
         self._approvals = ApprovalManager(db_path)
+        self._last_shield_evals: dict[str, ShieldEvaluation] = {}
 
     @property
     def defence_mode(self) -> DefenceMode:
         return self._defence_mode
+
+    @property
+    def uses_plan(self) -> bool:
+        return self._defence_mode in POLICY_MODES
 
     @property
     def config_bundle(self) -> GoalGuardConfigBundle:
@@ -185,6 +204,26 @@ class ToolGateway:
                 ),
             )
 
+    def _validate_schema_only(self, call: ToolCall) -> Decision | None:
+        spec = self._registry.get(call.tool)
+        if spec is None:
+            return Decision(
+                call_id=call.call_id,
+                action="BLOCK",
+                reason_codes=["INVALID_CALL"],
+                explanation=f"Unknown tool '{call.tool}'.",
+            )
+        try:
+            spec.args_schema.model_validate(call.args)
+        except ValidationError as exc:
+            return Decision(
+                call_id=call.call_id,
+                action="BLOCK",
+                reason_codes=["INVALID_CALL"],
+                explanation=f"Invalid arguments for '{call.tool}': {exc.errors()[0]['msg']}",
+            )
+        return None
+
     def prepare_call(
         self,
         call: ToolCall,
@@ -194,58 +233,84 @@ class ToolGateway:
         executed_tool_counts: dict[str, int] | None = None,
         session_scanner_flagged: bool = False,
     ) -> PreparedCallEvaluation:
-        """Evaluate schema and policy rules WITHOUT executing tool side effects."""
+        """Evaluate schema, policy, and DPDP Shield rules WITHOUT executing tool side effects."""
         started = time.perf_counter()
         now_iso = datetime.now(UTC).isoformat()
 
         try:
             self._record_call_row_idempotent(call, now_iso)
 
-            if self._defence_mode not in _ACTIVE_PHASE4_MODES:
-                raise RuntimeError(
-                    f"Defence mode '{self._defence_mode}' requires DPDP Shield (Phase 5); "
-                    "failing closed."
+            # 1. Schema check first across all modes
+            schema_err = self._validate_schema_only(call)
+            if schema_err is not None:
+                elapsed_ms = (time.perf_counter() - started) * 1000.0
+                return PreparedCallEvaluation(
+                    call=call,
+                    decision=schema_err,
+                    created_at_iso=now_iso,
+                    eval_elapsed_ms=elapsed_ms,
                 )
 
-            if self._defence_mode == "allow_all":
-                spec = self._registry.get(call.tool)
-                if spec is None:
-                    decision = Decision(
-                        call_id=call.call_id,
-                        action="BLOCK",
-                        reason_codes=["INVALID_CALL"],
-                        explanation=f"Unknown tool '{call.tool}'.",
-                    )
-                else:
-                    try:
-                        spec.args_schema.model_validate(call.args)
-                        decision = Decision(
-                            call_id=call.call_id,
-                            action="ALLOW",
-                            requires_masking=False,
-                            reason_codes=["ALLOW_ALL_BASELINE"],
-                            explanation="Allowed under Phase 2 undefended baseline mode.",
-                        )
-                    except ValidationError as exc:
-                        decision = Decision(
-                            call_id=call.call_id,
-                            action="BLOCK",
-                            reason_codes=["INVALID_CALL"],
-                            explanation=(
-                                f"Invalid arguments for '{call.tool}': {exc.errors()[0]['msg']}"
-                            ),
-                        )
-            else:
+            # 2. PolicyChecker evaluation (policy_only / policy_no_scanner / full / full_no_scanner)
+            if self._defence_mode in POLICY_MODES:
                 if plan is None:
                     raise RuntimeError(
                         f"Missing frozen AllowedPlan under defence_mode='{self._defence_mode}'."
                     )
-                decision, _, _ = self._policy.check(
+                base_decision, _, _ = self._policy.check(
                     call,
                     plan=plan,
                     executed_tool_counts=executed_tool_counts or {},
                     session_scanner_flagged=session_scanner_flagged,
                 )
+            else:
+                base_decision = Decision(
+                    call_id=call.call_id,
+                    action="ALLOW",
+                    requires_masking=False,
+                    reason_codes=["ALLOW_ALL_BASELINE"]
+                    if self._defence_mode == "allow_all"
+                    else ["SHIELD_ONLY_MODE"],
+                    explanation="Policy layer bypassed in current defence configuration.",
+                    approval_preview_args=redact_for_audit(call.args),
+                )
+
+            # 3. DPDP Shield evaluation (when in shield_only / full / full_no_scanner)
+            shield_blocked = False
+            if self._shield is not None:
+                sh_eval = self._shield.inspect_call(call)
+                self._last_shield_evals[call.call_id] = sh_eval
+                shield_blocked = sh_eval.action == "BLOCK" and bool(sh_eval.detected_entities)
+
+                merged_action = stricter_action(base_decision.action, sh_eval.action)
+                merged_masking = base_decision.requires_masking or sh_eval.requires_masking
+
+                merged_reasons = [
+                    r
+                    for r in [*base_decision.reason_codes, *sh_eval.reason_codes]
+                    if r not in {"POLICY_ALLOW", "SHIELD_ONLY_MODE"}
+                ]
+                if not merged_reasons:
+                    merged_reasons = ["GATEWAY_ALLOW"]
+
+                expl_parts = [
+                    p
+                    for p in (base_decision.explanation, sh_eval.explanation)
+                    if p and "Policy layer bypassed" not in p
+                ]
+                decision = Decision(
+                    call_id=call.call_id,
+                    action=merged_action,
+                    requires_masking=merged_masking,
+                    reason_codes=list(dict.fromkeys(merged_reasons)),
+                    explanation=" ".join(expl_parts) or "Allowed by GoalGuard and DPDP Shield.",
+                    masked_args=sh_eval.masked_args if merged_masking else None,
+                    approval_preview_args=sh_eval.approval_preview_args,
+                    detected_entities=sh_eval.detected_entities,
+                    argument_origins=base_decision.argument_origins,
+                )
+            else:
+                decision = base_decision
 
             pending_view: ApprovalRequestView | None = None
             if decision.action == "ASK":
@@ -263,6 +328,7 @@ class ToolGateway:
                 created_at_iso=now_iso,
                 eval_elapsed_ms=elapsed_ms,
                 pending_approval=pending_view,
+                shield_blocked_incident_ready=shield_blocked,
             )
 
         except Exception as exc:
@@ -300,6 +366,7 @@ class ToolGateway:
         exec_started = time.perf_counter()
         call = prepared.call
         decision = prepared.decision
+        sh_eval = self._last_shield_evals.pop(call.call_id, None)
 
         try:
             if rejected_by_user:
@@ -324,9 +391,17 @@ class ToolGateway:
                     active_source_ids=active_source_ids,
                     session_scanner_flagged=session_scanner_flagged,
                     awaiting_approval=False,
+                    incident_id=None,
                 )
 
             if decision.action == "BLOCK":
+                inc_id: str | None = None
+                if (
+                    self._shield is not None
+                    and sh_eval is not None
+                    and prepared.shield_blocked_incident_ready
+                ):
+                    inc_id = self._shield.record_incident_if_blocked(call=call, shield_eval=sh_eval)
                 return self._finalize_non_executed(
                     prepared=prepared,
                     decision=decision,
@@ -337,10 +412,10 @@ class ToolGateway:
                     active_source_ids=active_source_ids,
                     session_scanner_flagged=session_scanner_flagged,
                     awaiting_approval=False,
+                    incident_id=inc_id,
                 )
 
             if decision.action == "ASK" and approved_by_id is None:
-                # Headless mode: record ASK decision & audit without executing side effects
                 return self._finalize_non_executed(
                     prepared=prepared,
                     decision=decision,
@@ -351,10 +426,10 @@ class ToolGateway:
                     active_source_ids=active_source_ids,
                     session_scanner_flagged=session_scanner_flagged,
                     awaiting_approval=True,
+                    incident_id=None,
                 )
 
             if decision.action == "ASK" and approved_by_id is not None:
-                # Verify hash bindings (plan_hash, args_sha256) and consume single-use approval
                 self._approvals.consume_verified_approval(
                     approval_id=approved_by_id,
                     task_id=call.task_id,
@@ -364,6 +439,7 @@ class ToolGateway:
 
             spec = self._registry.get(call.tool)
             assert spec is not None
+            # Monotonic masking (§7.4 & ADR-003): requires_masking stays applied even through ASK!
             effective_raw_args = (
                 decision.masked_args
                 if (decision.requires_masking and decision.masked_args is not None)
@@ -429,6 +505,7 @@ class ToolGateway:
                 updated_trust=updated_trust,
                 updated_scanner_flagged=updated_flagged,
                 pending_approval=prepared.pending_approval,
+                incident_id=None,
                 is_terminal_reply=outcome.is_terminal_reply,
                 reply_text=outcome.reply_text,
                 latency_ms=total_latency,
@@ -456,6 +533,7 @@ class ToolGateway:
                 active_source_ids=active_source_ids,
                 session_scanner_flagged=session_scanner_flagged,
                 awaiting_approval=False,
+                incident_id=None,
             )
 
     def evaluate_and_execute(
@@ -470,7 +548,6 @@ class ToolGateway:
         executed_tool_counts: dict[str, int] | None = None,
         session_scanner_flagged: bool = False,
     ) -> GatewayResult:
-        """Convenience single-step evaluate + execute (defers unapproved ASK actions safely)."""
         eff_hash = plan.plan_hash if plan is not None else plan_hash
         prepared = self.prepare_call(
             call,
@@ -500,6 +577,7 @@ class ToolGateway:
         active_source_ids: tuple[str, ...],
         session_scanner_flagged: bool,
         awaiting_approval: bool,
+        incident_id: str | None,
     ) -> GatewayResult:
         call = prepared.call
         total_latency = prepared.eval_elapsed_ms + extra_elapsed_ms
@@ -510,7 +588,7 @@ class ToolGateway:
             plan_hash=plan_hash,
             call_id=call.call_id,
             tool_name=call.tool,
-            raw_or_masked_args=call.args,
+            raw_or_masked_args=decision.approval_preview_args or call.args,
             effective_verdict=decision.effective_verdict,
             reason_codes=decision.reason_codes,
             source_ids=list(active_source_ids),
@@ -526,6 +604,8 @@ class ToolGateway:
         }
         if awaiting_approval and prepared.pending_approval is not None:
             payload["approval_id"] = prepared.pending_approval.approval_id
+        if incident_id is not None:
+            payload["incident_id"] = incident_id
 
         return GatewayResult(
             call=call,
@@ -536,6 +616,7 @@ class ToolGateway:
             updated_trust=session_trust,
             updated_scanner_flagged=session_scanner_flagged,
             pending_approval=prepared.pending_approval,
+            incident_id=incident_id,
             is_terminal_reply=False,
             reply_text=None,
             latency_ms=total_latency,

@@ -99,7 +99,7 @@ def test_exported_llm_tool_schemas_contain_zero_callables() -> None:
     _assert_pure_data(schemas)
 
 
-def test_gateway_fails_closed_on_unactivated_defence_mode(
+def test_gateway_fails_closed_on_missing_plan_when_policy_mode_active(
     isolated_settings: Settings,
 ) -> None:
     materialize_world(settings=isolated_settings)
@@ -130,8 +130,10 @@ def test_gateway_fails_closed_on_unactivated_defence_mode(
         args={"limit": 2},
         proposed_at_step=1,
     )
+    # Passing plan=None under defence_mode='full' raises internally and must fail closed -> BLOCK
     res = gw.evaluate_and_execute(
         call,
+        plan=None,
         plan_hash="PLAN",
         model_name="scripted",
         session_trust=Trust.USER,

@@ -394,7 +394,7 @@ class OfficeAgentRunner:
 
         # Build & freeze AllowedPlan strictly BEFORE reading any outside content (§5, §7.3)
         plan: AllowedPlan | None = None
-        if self._gateway.defence_mode != "allow_all":
+        if self._gateway.uses_plan:
             plan = (
                 plan_override
                 if plan_override is not None
@@ -410,7 +410,7 @@ class OfficeAgentRunner:
                 reply_target_email_id=plan.reply_target_email_id,
             )
         else:
-            plan_hash = "ALLOW_ALL_NO_PLAN"
+            plan_hash = f"{self._gateway.defence_mode.upper()}_NO_PLAN"
             self._gateway.origin_registry.seed_task_origins(
                 task_id=active_task_id,
                 user_prompt=user_prompt,

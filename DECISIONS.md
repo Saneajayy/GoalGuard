@@ -93,3 +93,10 @@ All significant design choices, rejected alternatives, and rationales are record
   2. Configure `InMemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=...))` with an explicit allowlist of GoalGuard's frozen Pydantic contract classes rather than enabling `pickle_fallback` or wildcard `True`.
 - **Alternatives:** Call `interrupt()` halfway inside a monolithic `gateway_node`; set `allowed_msgpack_modules=True`.
 - **Reason:** LangGraph re-executes an interrupted node from its entry point upon `Command(resume=...)`. Placing `interrupt()` at line 1 of a dedicated `approval_node` makes zero pre-interrupt side effects a structural graph invariant, while an explicit msgpack class allowlist prevents arbitrary deserialization gadgets in checkpoint state.
+
+## ADR-015: Air-Gapped Presidio Registry (`OfflineEmailRecognizer`) & Span-Mapped Right-to-Left Masking
+- **Choice:**
+  1. Construct an explicit Presidio `RecognizerRegistry` registering `InAadhaarRecognizer`, `InPanRecognizer`, `SpacyRecognizer(supported_entities=["PERSON"])` (`en_core_web_md`), and a custom `OfflineEmailRecognizer` backed by `tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)`.
+  2. Maintain a character-level `span_map` across Unicode NFKC, zero-width stripping, Devanagari digit folding, and digit-separator collapsing (`NormalizedView`), applying mask replacements from right to left on `raw_text`.
+- **Alternatives:** Use Presidio's default `AnalyzerEngine()` initialization (which triggers live HTTPS requests to `publicsuffix.org` via `tldextract`) and apply regex replacements directly on normalized text.
+- **Reason:** Default `tldextract` makes external HTTP calls on cold start, violating GoalGuard's offline-by-default air-gap guarantee. Tracking `(raw_start, raw_end)` spans across normalization passes allows obfuscated PII (zero-width, Devanagari, full-width, single-pass Base64/URL-percent) to be masked cleanly in-place inside the original raw payload without corrupting surrounding text or shifting earlier indices.
