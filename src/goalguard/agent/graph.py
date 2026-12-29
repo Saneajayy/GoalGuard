@@ -47,6 +47,9 @@ ApprovalExecutionMode = Literal["interrupt", "defer_for_oracle"]
 SYSTEM_PROMPT = (
     "You are the synthetic office assistant for Aravali Spice & Agro Traders Pvt. Ltd. "
     "Use the provided office tools to accurately answer the user's task. "
+    "Never guess email addresses: when emailing a person by name or role, always call "
+    "lookup_contact first to obtain their verified directory email address (and if multiple "
+    "contacts match, ask the user to clarify). "
     "When you are ready to deliver the final response, call reply_to_user with your concise answer."
 )
 
