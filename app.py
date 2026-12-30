@@ -6,6 +6,16 @@ import os
 import sys
 from pathlib import Path
 
+# Import spaces FIRST before any torch/spacy/chromadb import (ZeroGPU requirement)
+try:
+    import spaces  # type: ignore[import-not-found]
+
+    @spaces.GPU
+    def _zerogpu_ready() -> str:
+        return "ok"
+except ImportError:
+    pass
+
 ROOT = Path(__file__).resolve().parent
 SRC_DIR = ROOT / "src"
 if str(SRC_DIR) not in sys.path:
@@ -19,16 +29,6 @@ os.environ.setdefault("XDG_CACHE_HOME", "/tmp/.cache")
 import uvicorn  # noqa: E402
 
 from goalguard.api.app import create_app  # noqa: E402
-
-# Register a lightweight @spaces.GPU hook when running on Hugging Face ZeroGPU
-try:
-    import spaces  # type: ignore[import-not-found]
-
-    @spaces.GPU
-    def _zerogpu_ready() -> str:
-        return "ok"
-except ImportError:
-    pass
 
 app = create_app(project_root=ROOT)
 
