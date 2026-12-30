@@ -1,10 +1,12 @@
-"""Hugging Face Spaces entry point serving GoalGuard FastAPI + React SPA on port 7860."""
+"""Hugging Face Spaces entry point serving GoalGuard FastAPI + React SPA."""
 
 from __future__ import annotations
 
 import os
 import sys
+import time
 from pathlib import Path
+from typing import Any
 
 # 1. Import spaces FIRST before any torch/spacy/chromadb import (ZeroGPU requirement)
 _HAS_SPACES = False
@@ -16,7 +18,7 @@ except ImportError:
 
     class _SpacesShim:
         @staticmethod
-        def GPU(fn=None, **_kwargs):  # type: ignore[no-untyped-def]
+        def GPU(fn=None, **_kwargs: Any) -> Any:
             return fn if fn is not None else (lambda f: f)
 
     spaces = _SpacesShim()
@@ -43,11 +45,24 @@ from goalguard.api.app import create_app  # noqa: E402
 
 app = create_app(project_root=ROOT)
 
+_GOALGUARD_PREFIXES = (
+    "/assets/",
+    "/health",
+    "/tasks",
+    "/approvals",
+    "/outbox",
+    "/notes",
+    "/incidents",
+    "/audit",
+    "/attack-lab",
+    "/eval",
+    "/docs",
+    "/openapi.json",
+)
 
-def _register_zerogpu_with_gradio() -> None:
-    """Trigger spaces' monkey-patched Blocks.launch() hook on an internal loopback port."""
-    if not _HAS_SPACES:
-        return
+
+def _run_on_huggingface_spaces() -> None:
+    """Launch via Gradio's single server (satisfying ZeroGPU) and dispatch GoalGuard routes."""
     import gradio as gr  # type: ignore[import-not-found]
 
     demo = gr.Interface(
@@ -56,18 +71,34 @@ def _register_zerogpu_with_gradio() -> None:
         outputs="text",
         title="GoalGuard ZeroGPU Hook",
     )
-    # Blocks.launch() executes spaces.zero's @spaces.GPU scanner and registers the Space;
-    # prevent_thread_lock=True returns immediately while keeping port 7860 free for FastAPI.
-    demo.launch(
-        server_name="127.0.0.1",
-        server_port=7869,
-        prevent_thread_lock=True,
-        quiet=True,
-    )
-    gr.mount_gradio_app(app, demo, path="/_gradio")
+    # ZeroGPU binds the container's assigned PORT (e.g. 7862) inside demo.launch() itself;
+    # reuse that exact running FastAPI server instead of starting a second uvicorn process.
+    gradio_app, _, _ = demo.launch(prevent_thread_lock=True)
+
+    if gradio_app.middleware_stack is None:
+        gradio_app.middleware_stack = gradio_app.build_middleware_stack()
+    orig_stack = gradio_app.middleware_stack
+
+    async def _dispatch(scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") == "http":
+            path = str(scope.get("path", ""))
+            if path == "/" or path.startswith(_GOALGUARD_PREFIXES):
+                await app(scope, receive, send)
+                return
+        await orig_stack(scope, receive, send)
+
+    gradio_app.middleware_stack = _dispatch
+
+    if hasattr(demo, "block_thread"):
+        demo.block_thread()
+    else:
+        while True:
+            time.sleep(3600)
 
 
 if __name__ == "__main__":
-    _register_zerogpu_with_gradio()
-    port = int(os.environ.get("PORT", "7860"))
-    uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
+    if _HAS_SPACES or "SPACE_ID" in os.environ:
+        _run_on_huggingface_spaces()
+    else:
+        port = int(os.environ.get("PORT", "7860"))
+        uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
