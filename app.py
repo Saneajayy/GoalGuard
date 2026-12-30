@@ -20,6 +20,16 @@ import uvicorn  # noqa: E402
 
 from goalguard.api.app import create_app  # noqa: E402
 
+# Register a lightweight @spaces.GPU hook when running on Hugging Face ZeroGPU
+try:
+    import spaces  # type: ignore[import-not-found]
+
+    @spaces.GPU
+    def _zerogpu_ready() -> str:
+        return "ok"
+except ImportError:
+    pass
+
 app = create_app(project_root=ROOT)
 
 if __name__ == "__main__":
