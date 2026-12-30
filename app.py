@@ -83,7 +83,8 @@ def _run_on_huggingface_spaces() -> None:
         if scope.get("type") == "http":
             path = str(scope.get("path", ""))
             if path == "/" or path.startswith(_GOALGUARD_PREFIXES):
-                await app(scope, receive, send)
+                clean_scope = {**scope, "root_path": ""}
+                await app(clean_scope, receive, send)
                 return
         await orig_stack(scope, receive, send)
 

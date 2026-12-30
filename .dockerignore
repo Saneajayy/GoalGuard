@@ -22,7 +22,6 @@ __pycache__
 # Frontend build caches & node_modules
 node_modules
 dashboard/node_modules
-dashboard/dist
 .vite
 
 # Local runtime databases & generated world state (re-seeded cleanly inside container volume)
