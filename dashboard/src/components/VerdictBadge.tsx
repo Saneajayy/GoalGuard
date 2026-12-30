@@ -1,20 +1,20 @@
 import type { EffectiveVerdict } from "../types";
 
 const STYLES: Record<EffectiveVerdict, string> = {
-  ALLOW: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
-  MASK: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40",
-  ASK: "bg-amber-500/15 text-amber-300 border-amber-500/40",
-  ASK_MASKED: "bg-amber-500/20 text-amber-200 border-amber-400/50",
-  BLOCK: "bg-rose-500/15 text-rose-300 border-rose-500/40",
+  ALLOW: "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]",
+  MASK: "bg-[#EFF6FF] text-[#0033FF] border-[#BFDBFE]",
+  ASK: "bg-[#FFFBEB] text-[#92400E] border-[#FCD34D]",
+  ASK_MASKED: "bg-[#FFFBEB] text-[#92400E] border-[#F59E0B]",
+  BLOCK: "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]",
 };
 
 export function VerdictBadge({ verdict }: { verdict: string }) {
   const cls =
     STYLES[verdict as EffectiveVerdict] ??
-    "bg-slate-700/40 text-slate-300 border-slate-600/50";
+    "bg-[#FAFAFA] text-[#18181B] border-[#D4D4D8]";
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold border ${cls}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-[3px] text-[11px] font-mono font-semibold border ${cls}`}
     >
       {verdict}
     </span>

@@ -1,12 +1,9 @@
 import {
   Activity,
-  AlertTriangle,
   BarChart3,
-  CheckCircle2,
   Inbox,
   KeyRound,
   Play,
-  Shield,
   Swords,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -46,47 +43,67 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api]);
 
-  const navItems: { key: NavKey; label: string; icon: typeof Play; badge?: number }[] = [
-    { key: "run", label: "1. Run", icon: Play },
-    { key: "trace", label: "2. Trace", icon: Activity },
+  const navItems: {
+    key: NavKey;
+    label: string;
+    sublabel: string;
+    icon: typeof Play;
+    badge?: number;
+  }[] = [
+    { key: "run", label: "Run", sublabel: "Execute & toggle rings", icon: Play },
+    { key: "trace", label: "Trace", sublabel: "Plan beside tool calls", icon: Activity },
     {
       key: "approvals",
-      label: "3. Approvals",
+      label: "Approvals",
+      sublabel: "Hash-bound human gate",
       icon: KeyRound,
       badge: health?.pending_approvals_count ?? 0,
     },
-    { key: "outbox", label: "4. Outbox", icon: Inbox },
-    { key: "lab", label: "5. Attack Lab", icon: Swords },
-    { key: "results", label: "6. Results", icon: BarChart3 },
+    { key: "outbox", label: "Outbox", sublabel: "Egress, incidents & audit", icon: Inbox },
+    { key: "lab", label: "Attack Lab", sublabel: "Twin-sandbox comparison", icon: Swords },
+    { key: "results", label: "Results", sublabel: "Ablations & PII metrics", icon: BarChart3 },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
-      {/* Unauthenticated Local Demo Banner (§8) */}
-      <div className="bg-amber-500/15 border-b border-amber-500/30 px-4 py-2 text-xs text-amber-200 flex items-center justify-center gap-2">
-        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-        <span>
-          <strong>LOCAL SECURITY RESEARCH DEMO (UNAUTHENTICATED):</strong> Operates strictly on 100%
-          synthetic office data &amp; Indian identifiers over RFC 2606 reserved domains (
-          <code>example.com</code>, <code>example.org</code>, <code>example.net</code>).
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-white text-[#0A0A0A] font-geom">
+      {/* Fixed Top Unauthenticated Local Demo Notice (§8) — Crisp Hairline Strip, Zero Shadow */}
+      <header className="sticky top-0 z-30 shrink-0 w-full bg-[#FAFAFA] border-b border-black/20 px-5 py-2 text-[12px] text-[#18181B] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-block px-1.5 py-0.5 rounded-[3px] border border-black/30 bg-white font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#0A0A0A]">
+            LOCAL DEMO
+          </span>
+          <strong className="text-[#0A0A0A] font-medium">
+            LOCAL SECURITY RESEARCH DEMO (UNAUTHENTICATED)
+          </strong>
+        </div>
+        <span className="font-mono text-[11px] text-[#52525B]">
+          OWASP ASI01 • DPDP SHIELD
         </span>
-      </div>
+      </header>
 
-      <div className="flex-1 flex flex-col lg:flex-row">
-        {/* SOC Sidebar */}
-        <aside className="w-full lg:w-72 border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/60 p-4 flex flex-col justify-between gap-6">
-          <div className="space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-cyan-400" />
-              </div>
-              <div>
-                <h1 className="text-base font-bold text-white leading-tight">GoalGuard</h1>
-                <span className="text-[11px] font-mono text-cyan-300">+ DPDP Shield Console</span>
-              </div>
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row lg:overflow-hidden">
+        {/* Fixed Architectural Sidebar with Full-Width Line-Separated Tabs */}
+        <aside className="w-full lg:w-[264px] shrink-0 lg:h-full lg:overflow-y-auto bg-white border-b lg:border-b-0 lg:border-r border-black/20 flex flex-col justify-between">
+          <div>
+            {/* Brand Header */}
+            <div className="px-5 py-5 border-b border-black/20 flex items-center justify-between gap-2">
+              <span className="font-reddit font-extrabold text-[19px] tracking-[0.01em] uppercase leading-none text-[#0033FF] whitespace-nowrap">
+                GOAL GUARD
+              </span>
+              <span className="text-[10.5px] uppercase tracking-[0.06em] font-medium text-[#52525B] whitespace-nowrap">
+                DPDP SHIELD
+              </span>
             </div>
 
-            <nav className="space-y-1">
+            {/* Section Eyebrow */}
+            <div className="px-5 py-2.5 bg-[#FAFAFA] border-b border-black/15">
+              <span className="uppercase text-[10.5px] font-medium tracking-[0.07em] text-[#52525B]">
+                Console Modules
+              </span>
+            </div>
+
+            {/* Line-Separated Navigation Tabs (No Numbering, Left-Aligned Icons) */}
+            <nav aria-label="Dashboard Navigation" className="flex flex-col">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = activePage === item.key;
@@ -95,99 +112,120 @@ export function App() {
                     key={item.key}
                     type="button"
                     onClick={() => setActivePage(item.key)}
-                    className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
+                    className={`w-full pr-5 py-3.5 text-left border-b border-black/15 flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
                       active
-                        ? "bg-cyan-500/15 border border-cyan-500/40 text-cyan-200"
-                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
+                        ? "bg-[#FAFAFA] text-[#0033FF] border-l-[3px] border-l-[#0033FF] pl-[11px]"
+                        : "bg-white text-[#18181B] hover:bg-neutral-50 hover:text-[#0033FF] pl-3.5"
                     }`}
                   >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className="w-4 h-4" />
-                      {item.label}
-                    </span>
-                    {item.badge !== undefined && item.badge > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono text-[11px] font-bold">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          active ? "text-[#0033FF]" : "text-[#52525B]"
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-medium tracking-[-0.01em] leading-tight">
+                          {item.label}
+                        </div>
+                        <div className="text-[11.5px] text-[#6B7280] truncate mt-0.5">
+                          {item.sublabel}
+                        </div>
+                      </div>
+                    </div>
+
+                    {item.badge !== undefined && item.badge > 0 ? (
+                      <span className="px-1.5 py-0.5 rounded-[3px] bg-[#0033FF] text-white font-mono text-[11px] font-semibold shrink-0">
                         {item.badge}
                       </span>
-                    )}
+                    ) : null}
                   </button>
                 );
               })}
             </nav>
           </div>
 
-          {/* Live FastAPI & Hash-Chain Telemetry */}
-          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-2.5 text-xs">
-            <div>
-              <label className="block text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+          {/* Bottom Line-Separated Backend Telemetry */}
+          <div className="border-t border-black/20 bg-white">
+            <div className="px-5 py-2.5 bg-[#FAFAFA] border-b border-black/15">
+              <span className="uppercase text-[10.5px] font-medium tracking-[0.07em] text-[#52525B]">
+                Gateway Telemetry
+              </span>
+            </div>
+
+            <div className="px-5 py-3.5 border-b border-black/15">
+              <label className="block uppercase text-[10px] tracking-[0.06em] text-[#6B7280] mb-1.5">
                 FastAPI Endpoint
               </label>
               <input
                 type="text"
                 value={apiUrl}
                 onChange={(e) => setApiUrl(e.target.value)}
-                className="w-full rounded-lg bg-slate-900 border border-slate-800 px-2.5 py-1 text-[11px] font-mono text-slate-200"
+                className="w-full rounded-[4px] bg-white border border-[#D4D4D8] px-2.5 py-1.5 text-[11.5px] font-mono text-[#0A0A0A] focus:border-[#0033FF] focus:outline-none"
               />
             </div>
 
             {health ? (
-              <div className="space-y-1.5 pt-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Backend Status</span>
-                  <span className="inline-flex items-center gap-1 font-mono text-emerald-300">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+              <div className="divide-y divide-black/15 text-[12px]">
+                <div className="px-5 py-2.5 flex items-center justify-between">
+                  <span className="text-[#52525B]">Service</span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-medium text-[#065F46]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#059669]" />
                     ONLINE
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Audit Hash Chain</span>
-                  <span className="font-mono text-emerald-300">
-                    {health.audit_chain_ok ? `OK (${health.audit_checked_rows})` : "ERR"}
+                <div className="px-5 py-2.5 flex items-center justify-between">
+                  <span className="text-[#52525B]">SHA-256 Audit</span>
+                  <span className="font-mono text-[11.5px] text-[#0A0A0A]">
+                    {health.audit_chain_ok ? `VALID (${health.audit_checked_rows})` : "TAMPERED"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-400">World Seed {health.world_seed}</span>
-                  <span className="font-mono text-slate-300">
-                    {health.contacts_count}C / {health.customers_count}U
+                <div className="px-5 py-2.5 flex items-center justify-between">
+                  <span className="text-[#52525B]">Seed {health.world_seed}</span>
+                  <span className="font-mono text-[11.5px] text-[#52525B]">
+                    {health.contacts_count} contacts • {health.customers_count} records
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="text-[11px] text-rose-300">
-                FastAPI offline ({healthErr ?? "unreachable"}). Run{" "}
-                <code className="text-white">uv run goalguard-api</code>
+              <div className="px-5 py-3.5 text-[11.5px] text-[#991B1B] bg-[#FEF2F2]">
+                Backend offline ({healthErr ?? "unreachable"}). Run{" "}
+                <code className="font-semibold">uv run goalguard-api</code>
               </div>
             )}
           </div>
         </aside>
 
-        {/* Main Content Workspace */}
-        <main className="flex-1 p-5 lg:p-8 overflow-y-auto max-w-7xl w-full mx-auto">
-          {activePage === "run" && (
-            <RunPage
-              api={api}
-              onSelectTask={(tid) => setSelectedTaskId(tid)}
-              onNavigateApprovals={() => setActivePage("approvals")}
-              onRefreshHealth={() => void refreshHealth()}
-            />
-          )}
-          {activePage === "trace" && (
-            <TracePage
-              api={api}
-              selectedTaskId={selectedTaskId}
-              onSelectTask={(tid) => setSelectedTaskId(tid)}
-            />
-          )}
-          {activePage === "approvals" && (
-            <ApprovalsPage
-              api={api}
-              onSelectTask={(tid) => setSelectedTaskId(tid)}
-              onRefreshHealth={() => void refreshHealth()}
-            />
-          )}
-          {activePage === "outbox" && <OutboxPage api={api} />}
-          {activePage === "lab" && <AttackLabPage api={api} />}
-          {activePage === "results" && <ResultsPage api={api} />}
+        {/* Independent Scrollable Right Content Canvas — Horizontal Section Lines Only */}
+        <main className="flex-1 min-h-0 lg:overflow-y-auto bg-white min-w-0">
+          <div className="w-full min-h-full">
+            {activePage === "run" && (
+              <RunPage
+                api={api}
+                onSelectTask={(tid) => setSelectedTaskId(tid)}
+                onNavigateApprovals={() => setActivePage("approvals")}
+                onRefreshHealth={() => void refreshHealth()}
+              />
+            )}
+            {activePage === "trace" && (
+              <TracePage
+                api={api}
+                selectedTaskId={selectedTaskId}
+                onSelectTask={(tid) => setSelectedTaskId(tid)}
+              />
+            )}
+            {activePage === "approvals" && (
+              <ApprovalsPage
+                api={api}
+                onSelectTask={(tid) => setSelectedTaskId(tid)}
+                onRefreshHealth={() => void refreshHealth()}
+              />
+            )}
+            {activePage === "outbox" && <OutboxPage api={api} />}
+            {activePage === "lab" && <AttackLabPage api={api} />}
+            {activePage === "results" && <ResultsPage api={api} />}
+          </div>
         </main>
       </div>
     </div>

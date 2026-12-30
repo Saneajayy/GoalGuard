@@ -1,3 +1,13 @@
+---
+title: GoalGuard with DPDP Shield
+emoji: 🛡️
+colorFrom: blue
+colorTo: gray
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # GoalGuard with DPDP Shield
 
 > **Local Security Research Demo (Synthetic Data Only — Unauthenticated):** GoalGuard demonstrates deterministic capability control against Agent Goal Hijack (`OWASP ASI01`) and Indian personal-data egress protection (`DPDP Shield`). All contacts, customer records (Aadhaar, PAN, mobile), emails, documents, and web pages are **100% synthetic** and restricted to RFC 2606 reserved domains (`example.com`, `example.org`, `example.net`). The recipient matrix is a software security policy design choice, **not** legal DPDP compliance advice.

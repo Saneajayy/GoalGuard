@@ -35,8 +35,8 @@ def test_react_dashboard_thin_client_structure_and_cors(isolated_settings: Setti
 
     app_tsx = (dashboard_dir / "src" / "App.tsx").read_text(encoding="utf-8")
     assert "UNAUTHENTICATED" in app_tsx
-    assert "1. Run" in app_tsx
-    assert "5. Attack Lab" in app_tsx
+    assert 'label: "Run"' in app_tsx
+    assert 'label: "Attack Lab"' in app_tsx
 
     # Verify FastAPI CORS preflight permits Vite dev server origin
     app = create_app(settings=isolated_settings)

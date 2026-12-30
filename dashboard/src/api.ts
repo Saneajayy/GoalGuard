@@ -19,7 +19,13 @@ import type {
   TaskTraceResponse,
 } from "./types";
 
-const DEFAULT_API_BASE = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
+const DEFAULT_API_BASE =
+  import.meta.env.VITE_API_URL ??
+  (typeof window !== "undefined" &&
+  window.location.port !== "5173" &&
+  window.location.protocol.startsWith("http")
+    ? window.location.origin
+    : "http://127.0.0.1:8000");
 
 export class GoalGuardApi {
   private readonly baseUrl: string;
